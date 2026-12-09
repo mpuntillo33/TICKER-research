@@ -1,58 +1,96 @@
-# Project 2 visible output
+# Capstone visible output: integrated ACI + reserve system
 
-Built with Claude (Anthropic) assisting code and drafting; the analysis and decision are Max Puntillo's. Education only, not investment advice.
+**AI use:** Built with Claude (Anthropic, Claude Opus 5.5), which helped write the code and drafts. The in-system AI call (trigger extraction) uses Purdue GenAI Studio; its status is below. The analysis and the decision are Max Puntillo's. **Education only, not investment advice.**
 
-- Decision date (as known on): **2026-10-05**
-- Price history: monthly adjusted closes 2021-10-01 to 2026-09-01; risk window 59 months
-- Expected-return method: point-in-time; equity premium 4.00%; LQD credit haircut 0.75%; extra costs 0.00%
-- Objective: 6.50% nominal (2.5% CPI planning assumption + 4%); reserve minimum 3%; volatility limit = benchmark 12.33%
+## As-of dates
 
-## Inputs
+- Market inputs frozen as known on **2026-10-16**.
+- Risk-free rate (DGS10) 5.10%: observation 2026-10-15, known 2026-10-16.
+- ACI price $13.09: 2026-10-16 close.
+- T-bill (DGS3MO) 4.28%: observation 2026-10-15, known 2026-10-16. Baa 6.47%: 2026-09 monthly. ERP 4.14%: Damodaran implied, over DGS10, 2026-09.
+- ACI fundamentals: FY2025 10-K, Q1 FY2026 10-Q, Q2 FY2026 earnings release (8-K, 2026-10-13); bridge balance sheet 2026-09-12.
+- Price history for risk: monthly adjusted closes 2021-10-01 to 2026-09-01, 59 months.
+
+**Named limitation: stale inputs.** Market inputs are frozen at 2026-10-16 and were not refreshed for the submission date (2026-12-10). Rates, ACI's price and ACI's filings may have moved since. Re-run on current values before any money moves.
+
+## Corporate component: ACI (Project 1 engine)
+
+| Item | Value |
+|---|---:|
+| Levered beta (0.85 unlevered, relevered at market D/E) | 1.78 |
+| Cost of equity = DGS10 + beta x ERP | 12.47% |
+| WACC (built 7.67%, rounded to 0.1 pt as in P1) | 7.7% |
+| DCF value per share, base | $17.89 |
+| Case: Low: comps stay negative, margin slips | $7.92 |
+| Case: Base | $17.89 |
+| Case: High: turnaround works by FY2028 | $24.74 |
+| ACI price used | $13.09 |
+| P1 engine checks | 12 of 12 pass |
+
+## AI component and corporate state
+
+- AI status: Not run: AI component not built yet (fail closed, ACI held at 0%).
+- Corporate state (P1 trigger rule): **UNVERIFIED**
+  - No verified trigger facts; ACI is held at 0% (fail closed).
+
+## Interface: what crosses from ACI to the reserve portfolio
+
+- Value-gap alpha = (value / price)^(1/5) - 1 = ($17.89 / $13.09)^(1/5) - 1 = **6.45%** a year.
+- ACI expected return = DGS10 5.10% + 1.78 x ERP 4.14% + alpha 6.45% = **18.91%**.
+- ACI risk = beta x VT + idiosyncratic 25% (analyst assumption) = volatility 36.48%.
+- ACI weight cap: **0%** (8% issuer limit only if state is INITIATE; the 5-point grid makes the effective maximum 5%).
+- **Contradiction caught:** without the corporate gate the optimizer would hold ACI at 5% (BIL 55% / IEF 5% / LQD 5% / VT 30% / ACI 5%); the corporate state is UNVERIFIED, so ACI is held at 0%.
+
+## Investment component: reserve portfolio (Project 2 engine)
 
 | Sleeve | Expected return | Volatility |
 |---|---:|---:|
-| BIL (1-3 month T-bills) | 4.05% | 0.49% |
-| IEF (7-10 year Treasuries) | 5.13% | 7.72% |
-| LQD (Investment-grade corporates) | 5.58% | 9.87% |
-| VT (Global equity) | 8.13% | 14.92% |
-
-Lineage:
-
-- DGS3MO = 4.19% (obs 2026-10-02, known 2026-10-05, FRED/ALFRED DGS3MO; value hand-checked on FRED page in Lab 17 (2026-10-29))
-- DGS10 = 5.28% (obs 2026-10-02, known 2026-10-05, ALFRED vintage 2026-10-05; Lab 17 known-answer table)
-- BAA = 6.47% (obs 2026-09-01, known 2026-10-05, ALFRED vintage 2026-10-05 (September 2026 monthly); Lab 17 known-answer table)
-
-## Portfolios and mandate verdicts
+| BIL | 4.14% | 0.49% |
+| IEF | 4.95% | 7.72% |
+| LQD | 5.58% | 9.87% |
+| VT | 9.18% | 14.92% |
+| ACI | 18.91% | 36.48% |
 
 | Portfolio | Weights | Return | Volatility | Worst 12 mo | Verdict |
 |---|---|---:|---:|---:|---|
-| Equal weight (baseline 1) | BIL 25% / IEF 25% / LQD 25% / VT 25% | 5.72% | 7.55% | -14.5% | FAIL: Return objective |
-| 40/60 LQD/VT benchmark (baseline 2) | BIL 0% / IEF 0% / LQD 40% / VT 60% | 7.11% | 12.33% | -20.6% | FAIL: Reserve-eligible weight |
-| Constrained lowest-risk mix | BIL 35% / IEF 5% / LQD 0% / VT 60% | 6.55% | 9.25% | -12.6% | PASS |
+| Equal weight (baseline 1) | BIL 25% / IEF 25% / LQD 25% / VT 25% | 5.96% | 7.55% | -14.5% | FAIL: Return objective |
+| 40/60 LQD/VT benchmark (baseline 2) | BIL 0% / IEF 0% / LQD 40% / VT 60% | 7.74% | 12.33% | -20.6% | FAIL: Reserve-eligible weight |
+| Constrained lowest-risk mix | BIL 45% / IEF 5% / LQD 5% / VT 45% / ACI 0% | 6.52% | 7.44% | -10.7% | PASS |
 
-## Stress run
+Stress run (each case changes one input):
 
 | Case | Constrained mix | Return | Volatility | Largest weight move |
 |---|---|---:|---:|---:|
-| Base case | BIL 35% / IEF 5% / LQD 0% / VT 60% | 6.55% | 9.25% | 0 pts |
-| Equity premium -1 pt (3%) | BIL 20% / IEF 0% / LQD 0% / VT 80% | 6.51% | 11.96% | 20 pts |
-| Equity premium +1 pt (5%) | BIL 50% / IEF 0% / LQD 0% / VT 50% | 6.59% | 7.53% | 15 pts |
-| T-bill signal -50 bp | BIL 0% / IEF 45% / LQD 0% / VT 55% | 6.51% | 10.76% | 40 pts |
-| T-bill signal +50 bp | BIL 50% / IEF 0% / LQD 0% / VT 50% | 6.59% | 7.53% | 15 pts |
-| Risk window: last 36 months | BIL 30% / IEF 5% / LQD 10% / VT 55% | 6.50% | 7.22% | 10 pts |
-| Costs +25 bp per year | BIL 30% / IEF 5% / LQD 0% / VT 65% | 6.51% | 9.99% | 5 pts |
-| Costs +50 bp per year | BIL 20% / IEF 10% / LQD 0% / VT 70% | 6.51% | 10.98% | 15 pts |
-| Reserve minimum 10% | BIL 35% / IEF 5% / LQD 0% / VT 60% | 6.55% | 9.25% | 0 pts |
-| Historical returns, full 59 months | BIL 60% / IEF 0% / LQD 0% / VT 40% | 6.61% | 6.05% | 25 pts |
+| Base case | BIL 45% / IEF 5% / LQD 5% / VT 45% / ACI 0% | 6.52% | 7.44% | 0 pts |
+| Equity premium -1 pt | BIL 40% / IEF 0% / LQD 0% / VT 60% / ACI 0% | 6.57% | 9.01% | 15 pts |
+| Equity premium +1 pt | BIL 60% / IEF 0% / LQD 0% / VT 40% / ACI 0% | 6.56% | 6.05% | 15 pts |
+| T-bill signal -50 bp | BIL 45% / IEF 0% / LQD 5% / VT 50% / ACI 0% | 6.51% | 7.92% | 5 pts |
+| T-bill signal +50 bp | BIL 55% / IEF 0% / LQD 5% / VT 40% / ACI 0% | 6.51% | 6.45% | 10 pts |
+| Risk window: last 36 months | BIL 45% / IEF 5% / LQD 5% / VT 45% / ACI 0% | 6.52% | 5.76% | 0 pts |
+| Costs +25 bp per year | BIL 40% / IEF 5% / LQD 5% / VT 50% / ACI 0% | 6.52% | 8.18% | 5 pts |
+| Costs +50 bp per year | BIL 35% / IEF 5% / LQD 5% / VT 55% / ACI 0% | 6.53% | 8.91% | 10 pts |
+| Reserve minimum 10% | BIL 45% / IEF 5% / LQD 5% / VT 45% / ACI 0% | 6.52% | 7.44% | 0 pts |
+| Historical returns, full 59 months | BIL 60% / IEF 0% / LQD 0% / VT 40% / ACI 0% | 6.61% | 6.05% | 15 pts |
 
-## Allocation range (rule: min to max across feasible stress cases)
+Allocation range (min to max across feasible stress cases): BIL 35-60%; IEF 0-5%; LQD 0-5%; VT 40-60%; ACI 0-0%
 
-- BIL: 0% to 60%
-- IEF: 0% to 45%
-- LQD: 0% to 10%
-- VT: 40% to 80%
+**Re-baselined from Project 2.** P2 (as known 2026-10-05; equity = T-bill + 4.00% ERP) gave BIL 35% / IEF 5% / LQD 0% / VT 60%, rule output PILOT. The capstone uses one risk-free rate, ERP and as-of date for both components (equity = DGS10 + ERP, as known 2026-10-16), which gives BIL 45% / IEF 5% / LQD 5% / VT 45% / ACI 0%, rule output ALLOCATE. Why: VT now rides on DGS10, not the T-bill, so the T-bill stress no longer moves equity. The old inputs and result are kept as a pinned test.
 
-## Decision rule output: **PILOT**
+## Interface checks
 
-- T-bill signal -50 bp: moves a weight 40 pts (stop condition).
-- Historical returns, full 59 months: moves a weight 25 pts (stop condition).
+- PASS Same risk-free rate on both sides (DGS10)
+- PASS Same ERP on both sides
+- PASS Same as-of date on both sides
+- PASS Same equity convention (DGS10 + beta x ERP)
+- PASS ACI return in decimals per year, within -50%..+100%
+- PASS ACI return = risk-free + beta x ERP + alpha (contract)
+- PASS ACI cost of equity matches corporate.py
+- PASS ACI cap is 0 unless state is INITIATE, never above 8%
+- PASS Every mix holds ACI at or below its cap and sums to 100%
+- PASS Corporate checks all pass (P1 engine)
+
+## Rule outputs (mechanical; the two-part recommendation is the analyst's, in docs/decision-memo.md)
+
+- Reserve portfolio decision rule: **ALLOCATE**
+  - No stop condition fired.
+- ACI corporate state: **UNVERIFIED**; ACI weight 0%.

@@ -24,4 +24,25 @@ What the capstone reuses from Project 1 (tag `p1-final`, branch PROJECT-1) and P
 | R3 | P2 re-baselined to the shared inputs: base mix 35/5/0/60 (PILOT) becomes 45/5/5/45 (rule output ALLOCATE) | none (result of R1-R2) | VT now rides on DGS10, so the T-bill -50 bp stress no longer moves equity and no longer swings 40 pts | Old P2 inputs and 35/5/0/60 kept as a pinned fixture: `test_known_answer_p2_base_mix_35_5_0_60` |
 | R4 | Stress fixes: ERP stress is now +/-1 pt from base (was fixed 3%/5%); T-bill stress shifts the shared DGS3MO (was re-reading the P2 rates file) | `portfolio.py` (`_apply`, `STRESS_CASES`) | Without R4 the capstone T-bill stress would silently use a 2026-10-06 value | `test_tbill_stress_shifts_the_shared_value_not_the_old_p2_file`, `test_erp_stress_is_relative_to_base` |
 
+| R5 | `portfolio.py` takes ACI as a fifth candidate sleeve: risk from a single-index model (beta x VT + 25% idiosyncratic, disclosed assumption); ACI's return = DGS10 + beta x ERP + value-gap alpha; single-issuer 8% rule added to the mandate checks; math loops over the sleeves a mix holds instead of four fixed tickers | `portfolio.py` | P2 had no single-stock sleeve; ACI's own 2021-26 history is distorted by the 2022-24 merger arbitrage (same reason P1 rejected its raw beta) | `tests/test_interface.py`; P2 pinned tests unchanged |
+| R6 | P1 monitoring triggers written as code (`corporate.trigger_state`), word for word from the P1 memo's trigger table | `corporate.py` | The P1 triggers were prose; the capstone needs them to set ACI's cap | `tests/test_interface.py` (Q2 facts give WATCH; each do-not-initiate trigger; every initiation condition) |
+| R7 | WACC rebuilt from the shared inputs at the run's price and rounded to 0.1 pt as P1 did (7.67% gives 7.7%), instead of P1's fixed 7.7% driver | `engine.py` | So a shared-input or price change reaches ACI's value; the base case stays $17.89 | `test_end_to_end_capstone_baseline` |
+
+New capstone files (not reused): `market_inputs.py`, `interface.py`, `engine.py`, `tests/test_market_inputs.py`, `tests/test_interface.py`, `tests/test_integration.py`. `output/visible_output.md` is now written by the capstone `engine.py` (it replaces P2's file of the same name).
+
+## P2 carry-over, to be replaced
+
+These files are still Project 2's and must not be submitted as capstone work until replaced:
+
+| File | Status |
+|---|---|
+| `docs/decision-memo.md` | P2 carry-over, to be replaced |
+| `docs/validation-and-ai-use.md` | P2 carry-over, to be replaced |
+| `docs/submission-manifest.md` | P2 carry-over, to be replaced |
+| `docs/transcript-video-1.txt` | P2 carry-over, to be replaced |
+| `docs/transcript-video-2.txt` | P2 carry-over, to be replaced |
+| `docs/transcript-video-3.txt` | P2 carry-over, to be replaced |
+| `output/changed-input.md` | P2 carry-over, to be replaced |
+| `README.md`, `app.py` | P2 carry-over, to be replaced in checkpoint F |
+
 Not reused: P1 `comps.py`, `app.ipynb`, `tools/`, P1 docs and PDFs (they stay at `p1-final`).
