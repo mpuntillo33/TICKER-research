@@ -66,6 +66,18 @@ class Inputs:
     reserve_minimum: float = MANDATE["reserve_minimum"]
     step: float = 0.05
     rates_overrides: dict = field(default_factory=dict)
+    rates_source: str = "override entered in the app"
+    equity_base: str = "DGS3MO"        # P2 convention; the capstone uses "DGS10" (see capstone_inputs)
+
+
+def capstone_inputs(market=None) -> Inputs:
+    """Capstone base case: every rate and the ERP come from market_inputs (one definition for both
+    components); equity = DGS10 + ERP, the same convention as corporate.py's cost of equity."""
+    import market_inputs
+    m = market or market_inputs.MARKET
+    return Inputs(decision_date=m["as_of"], equity_risk_premium=m["erp"], equity_base="DGS10",
+                  rates_overrides={k: m[k] for k in ("DGS3MO", "DGS10", "BAA")},
+                  rates_source=f"data/market_as_known.csv, as known {m['as_of']}")
 
 
 # ---------- data ----------
@@ -143,7 +155,7 @@ def expected_returns(inp: Inputs, rates, hist_return):
         for sid in ("DGS3MO", "DGS10", "BAA"):
             if sid in inp.rates_overrides:
                 y[sid] = inp.rates_overrides[sid]
-                lineage.append((sid, "override entered in the app", y[sid]))
+                lineage.append((sid, inp.rates_source, y[sid]))
             else:
                 y[sid], row = rate_as_known(rates, sid, inp.decision_date)
                 lineage.append((sid, f"obs {row['observation_date']}, known {row['as_known_on']}, {row['source']}", y[sid]))
@@ -154,7 +166,7 @@ def expected_returns(inp: Inputs, rates, hist_return):
             "BIL": y["DGS3MO"] - fee["BIL"],
             "IEF": y["DGS10"] - fee["IEF"],
             "LQD": y["BAA"] - inp.lqd_credit_haircut - fee["LQD"],
-            "VT": y["DGS3MO"] + inp.equity_risk_premium - fee["VT"],
+            "VT": y[inp.equity_base] + inp.equity_risk_premium - fee["VT"],
         }
     else:
         raise ValueError("method must be 'point-in-time' or 'historical'.")
@@ -276,8 +288,8 @@ def run(inp: Inputs | None = None, prices_path=PRICES_CSV, rates_path=RATES_CSV)
 
 STRESS_CASES = [
     ("Base case", {}),
-    ("Equity premium -1 pt (3%)", {"equity_risk_premium": 0.030}),
-    ("Equity premium +1 pt (5%)", {"equity_risk_premium": 0.050}),
+    ("Equity premium -1 pt", {"erp_shift": -0.01}),
+    ("Equity premium +1 pt", {"erp_shift": 0.01}),
     ("T-bill signal -50 bp", {"tbill_shift": -0.005}),
     ("T-bill signal +50 bp", {"tbill_shift": 0.005}),
     ("Risk window: last 36 months", {"window_months": 36}),
@@ -293,10 +305,15 @@ def _apply(base: Inputs, change: dict):
     inp = replace(base, rates_overrides=copy.deepcopy(base.rates_overrides))
     change = dict(change)
     shift = change.pop("tbill_shift", None)
+    erp_shift = change.pop("erp_shift", None)
     for k, v in change.items():
         setattr(inp, k, v)
+    if erp_shift is not None:
+        inp.equity_risk_premium = base.equity_risk_premium + erp_shift
     if shift is not None:
         base_y = base.tbill_yield_override
+        if base_y is None:
+            base_y = base.rates_overrides.get("DGS3MO")
         if base_y is None:
             base_y, _ = rate_as_known(load_rates(), "DGS3MO", base.decision_date)
         inp.tbill_yield_override = base_y + shift

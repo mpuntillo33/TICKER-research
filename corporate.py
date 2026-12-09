@@ -20,6 +20,8 @@ from dataclasses import asdict, dataclass, field, replace
 from math import isclose
 from typing import Callable
 
+import market_inputs as M  # capstone repair: one risk-free rate, ERP and price for both components
+
 YEARS = (2026, 2027, 2028, 2029, 2030)
 
 # ---------------------------------------------------------------------------
@@ -59,13 +61,13 @@ FILING = {
 
 # Market and discount-rate inputs (each with source and as-of date; see docs/validation-and-ai-use.md)
 MARKET = {
-    "price": 13.09,               # ACI close, Oct 16, 2026, 4:00 PM EDT (stockanalysis.com, S&P Global data)
-    "price_date": "2026-10-16",
+    "price": M.MARKET["ACI_PRICE"],  # ACI close, Oct 16, 2026 (data/market_as_known.csv; was literal 13.09)
+    "price_date": M.MARKET["lineage"]["ACI_PRICE"]["observation_date"],
     "shares_outstanding": 485.325683,  # Q1 FY2026 10-Q cover page, as of Jul 24, 2026
 }
 WACC_INPUTS = {
-    "risk_free": 0.0510,          # 10-yr Treasury constant maturity, Oct 15, 2026 (FRED DGS10)
-    "erp": 0.0414,                # Damodaran implied ERP used in Lab 06 (Sep 2026)
+    "risk_free": M.MARKET["risk_free"],  # DGS10 as known on market_inputs.AS_OF (was literal 0.0510)
+    "erp": M.MARKET["erp"],              # Damodaran implied ERP over DGS10 (was literal 0.0414)
     "unlevered_beta": 0.85,       # Damodaran Retail (Grocery and Food), cash-corrected, Jan 2026 dataset
     "pretax_cost_of_debt": 0.059, # interest expense / debt incl. finance leases (Q1 FY2026 annualized)
     "tax_rate": 0.255,

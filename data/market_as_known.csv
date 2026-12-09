@@ -1,0 +1,6 @@
+series_id,observation_date,value,unit,as_known_on,source
+DGS10,2026-10-15,5.10,pct,2026-10-16,FRED DGS10 10-year Treasury constant maturity; P1 WACC risk-free (p1-final analysis.py WACC_INPUTS)
+DGS3MO,2026-10-15,4.28,pct,2026-10-16,FRED DGS3MO 3-month Treasury constant maturity; hand-checked on FRED by Max Puntillo 2026-12-09
+BAA,2026-09-01,6.47,pct,2026-10-05,FRED/ALFRED BAA Moody's Seasoned Baa yield, September 2026 monthly (latest month published by 2026-10-16); p2-final rates_as_known.csv
+ERP,2026-09-01,4.14,pct,2026-09-30,Damodaran implied equity risk premium over the 10-year Treasury (Sep 2026) used in Lab 06 and P1 WACC
+ACI_PRICE,2026-10-16,13.09,usd,2026-10-16,ACI close 2026-10-16 4:00 PM EDT (stockanalysis.com / S&P Global data); P1 MARKET price
