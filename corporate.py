@@ -407,6 +407,48 @@ def summary(price: float | None = MARKET["price"], price_date: str | None = MARK
     return out
 
 
+# ---------------------------------------------------------------------------
+# Capstone: P1 monitoring triggers as code (p1-final docs/decision-memo.md, trigger table).
+# facts = guarded quarterly facts, newest first (only ai_monitor.validate_extraction output reaches here).
+# ---------------------------------------------------------------------------
+TRIGGERS = {
+    "dni_identical_sales_below_pct": -1.0,   # do not initiate if latest identical sales ex-fuel < -1.0%
+    "dni_margin_below_pct": 4.0,             # ... or adjusted EBITDA margin < 4.0%
+    "dni_net_debt_ratio_above": 2.75,        # ... or company-reported net debt ratio > 2.75
+    "init_identical_sales_min_pct": 0.0,     # initiate only if two consecutive quarters >= 0% ...
+    "init_margin_min_pct": 4.3,              # ... with adjusted EBITDA margin >= 4.3% ...
+    "init_quarters": 2,
+    "init_price_max": 15.0,                  # ... and price <= $15 ...
+}                                            # ... and the turnaround plan quantifies cost savings
+
+
+def trigger_state(facts: list[dict] | None, price: float) -> tuple[str, list[str]]:
+    """INITIATE / WATCH / DO_NOT_INITIATE, or UNVERIFIED when no guarded facts exist."""
+    if not facts:
+        return "UNVERIFIED", ["No verified trigger facts; ACI is held at 0% (fail closed)."]
+    t, f = TRIGGERS, facts[0]
+    dni = []
+    if f["identical_sales_ex_fuel_pct"] < t["dni_identical_sales_below_pct"]:
+        dni.append(f"Identical sales {f['identical_sales_ex_fuel_pct']:+.1f}% < {t['dni_identical_sales_below_pct']:+.1f}%")
+    if f["adj_ebitda_margin_pct"] < t["dni_margin_below_pct"]:
+        dni.append(f"Adj. EBITDA margin {f['adj_ebitda_margin_pct']:.1f}% < {t['dni_margin_below_pct']:.1f}%")
+    if f["net_debt_ratio"] > t["dni_net_debt_ratio_above"]:
+        dni.append(f"Net debt ratio {f['net_debt_ratio']:.2f} > {t['dni_net_debt_ratio_above']:.2f}")
+    if dni:
+        return "DO_NOT_INITIATE", dni
+    recent = facts[:t["init_quarters"]]
+    missing = []
+    if len(recent) < t["init_quarters"] or not all(
+            q["identical_sales_ex_fuel_pct"] >= t["init_identical_sales_min_pct"]
+            and q["adj_ebitda_margin_pct"] >= t["init_margin_min_pct"] for q in recent):
+        missing.append(f"Not {t['init_quarters']} consecutive quarters with identical sales >= 0% and margin >= 4.3%")
+    if not f["turnaround_plan_quantified"]:
+        missing.append("Turnaround plan does not quantify cost savings")
+    if price > t["init_price_max"]:
+        missing.append(f"Price ${price:.2f} > ${t['init_price_max']:.2f}")
+    return ("WATCH", missing) if missing else ("INITIATE", ["Every initiation condition met"])
+
+
 if __name__ == "__main__":
     r = run()
     s, v = r["statements"], r["valuation"]

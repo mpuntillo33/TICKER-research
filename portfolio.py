@@ -50,7 +50,8 @@ MANDATE = {
 }
 # Every holding is a daily-traded ETF that settles T+1, a diversified fund or
 # Treasury fund, so liquidity is 100% and the issuer limit cannot bind.
-DAYS_TO_CASH = {"BIL": 1, "IEF": 1, "LQD": 1, "VT": 1}
+DAYS_TO_CASH = {"BIL": 1, "IEF": 1, "LQD": 1, "VT": 1, "ACI": 1}  # ACI: NYSE-listed, T+1
+SINGLE_ISSUERS = {"ACI"}  # capstone: the only sleeve the 8% single-issuer limit applies to
 
 
 @dataclass
@@ -68,6 +69,7 @@ class Inputs:
     rates_overrides: dict = field(default_factory=dict)
     rates_source: str = "override entered in the app"
     equity_base: str = "DGS3MO"        # P2 convention; the capstone uses "DGS10" (see capstone_inputs)
+    aci: dict | None = None            # capstone ACI sleeve from interface.aci_sleeve(); None = P2 universe
 
 
 def capstone_inputs(market=None) -> Inputs:
@@ -142,6 +144,21 @@ def risk_estimates(returns, window):
     return vol, corr, hist_return
 
 
+def add_aci_risk(vol, corr, hist, returns, aci):
+    """Single-index model (analyst decision): ACI = beta x VT + idiosyncratic noise.
+    ACI's own 2021-26 history is not used: 2022-24 Kroger merger-arbitrage pricing pinned the stock
+    (the same reason P1 rejected its raw 0.23 beta)."""
+    b, s_vt, s_e = aci["beta"], vol["VT"], aci["idio_vol"]
+    vol["ACI"] = math.sqrt((b * s_vt) ** 2 + s_e ** 2)
+    corr["ACI"] = {t: b * s_vt * corr["VT"][t] / vol["ACI"] for t in TICKERS}
+    corr["ACI"]["ACI"] = 1.0
+    for t in TICKERS:
+        corr[t]["ACI"] = corr["ACI"][t]
+    hist["ACI"] = b * hist["VT"]
+    # shortcut: worst-12-month uses ACI's systematic part only (beta x VT); understates ACI's drawdown
+    returns["ACI"] = [b * x for x in returns["VT"]]
+
+
 def expected_returns(inp: Inputs, rates, hist_return):
     """Return (expected returns by ticker, lineage rows for the data card)."""
     fee = {t: EXPENSE_RATIO_PCT[t] / 100 for t in TICKERS}
@@ -170,6 +187,15 @@ def expected_returns(inp: Inputs, rates, hist_return):
         }
     else:
         raise ValueError("method must be 'point-in-time' or 'historical'.")
+    if inp.aci:
+        if inp.method == "historical":
+            er["ACI"] = hist_return["ACI"]
+            lineage.append(("ACI", "beta x VT historical mean (ACI's own history not used)", er["ACI"]))
+        else:
+            # Same convention as corporate.py's cost of equity, plus the value-gap alpha (interface.py)
+            er["ACI"] = y[inp.equity_base] + inp.aci["beta"] * inp.equity_risk_premium + inp.aci["alpha"]
+            lineage.append(("ACI", f"{inp.equity_base} + beta {inp.aci['beta']:.2f} x ERP + value-gap alpha "
+                            f"{inp.aci['alpha']*100:.2f}%", er["ACI"]))
     er = {t: v - inp.extra_cost for t, v in er.items()}
     return er, lineage
 
@@ -177,17 +203,17 @@ def expected_returns(inp: Inputs, rates, hist_return):
 # ---------- portfolio math ----------
 
 def port_return(w, er):
-    return sum(w[t] * er[t] for t in TICKERS)
+    return sum(w[t] * er[t] for t in w)
 
 
 def port_vol(w, vol, corr):
-    var = sum(w[a] * w[b] * corr[a][b] * vol[a] * vol[b] for a in TICKERS for b in TICKERS)
+    var = sum(w[a] * w[b] * corr[a][b] * vol[a] * vol[b] for a in w for b in w)
     return math.sqrt(max(var, 0.0))
 
 
 def worst_12m(w, returns, window):
     """Worst compounded 12-month return of the fixed-weight mix (monthly rebalanced)."""
-    r = [sum(w[t] * returns[t][i] for t in TICKERS) for i in range(len(returns[TICKERS[0]]))][-window:]
+    r = [sum(w[t] * returns[t][i] for t in w) for i in range(len(returns[TICKERS[0]]))][-window:]
     worst = None
     for i in range(len(r) - 11):
         g = 1.0
@@ -197,27 +223,37 @@ def worst_12m(w, returns, window):
     return worst
 
 
-def grid(step):
+def grid(step, aci_cap=None):
+    """Every long-only mix on the step grid. With aci_cap, ACI takes 0..aci_cap in grid steps
+    (on the 5-point grid the 8% issuer cap binds at 5%)."""
     units = round(1 / step)
     if not math.isclose(units * step, 1.0):
         raise ValueError("step must divide 100% exactly.")
-    for a in range(units + 1):
-        for b in range(units + 1 - a):
-            for c in range(units + 1 - a - b):
-                d = units - a - b - c
-                yield {"BIL": a * step, "IEF": b * step, "LQD": c * step, "VT": d * step}
+    ks = [None] if aci_cap is None else range(int(aci_cap / step + 1e-9) + 1)
+    for k in ks:
+        n = units - (k or 0)
+        for a in range(n + 1):
+            for b in range(n + 1 - a):
+                for c in range(n + 1 - a - b):
+                    d = n - a - b - c
+                    w = {"BIL": a * step, "IEF": b * step, "LQD": c * step, "VT": d * step}
+                    if k is not None:
+                        w["ACI"] = k * step
+                    yield w
 
 
 def check_mandate(w, er, vol, corr, inp, objective, risk_limit):
     """Every rule, its measured value, and pass/fail."""
     reserve = sum(w[t] for t in MANDATE["reserve_eligible"])
-    liquid = sum(w[t] for t in TICKERS if DAYS_TO_CASH[t] <= 5)
+    liquid = sum(w[t] for t in w if DAYS_TO_CASH[t] <= 5)
+    issuer = max([w.get(t, 0.0) for t in SINGLE_ISSUERS])
     ret, v = port_return(w, er), port_vol(w, vol, corr)
     rules = [
         ("Return objective", ret, objective, ret + 1e-12 >= objective),
         ("Reserve-eligible weight", reserve, inp.reserve_minimum, reserve + 1e-12 >= inp.reserve_minimum),
         ("Volatility vs benchmark", v, risk_limit, v <= risk_limit + 1e-12),
         ("Liquid within 5 days", liquid, MANDATE["liquid_within_5_days_minimum"], liquid >= MANDATE["liquid_within_5_days_minimum"]),
+        ("Single-issuer limit", issuer, MANDATE["issuer_limit"], issuer <= MANDATE["issuer_limit"] + 1e-12),
         ("Long-only, sums to 100%", min(w.values()), 0.0, min(w.values()) >= 0 and math.isclose(sum(w.values()), 1.0)),
     ]
     return rules
@@ -226,7 +262,7 @@ def check_mandate(w, er, vol, corr, inp, objective, risk_limit):
 def search(er, vol, corr, inp, objective, risk_limit, use_risk_limit=True):
     """Lowest-volatility grid mix that passes every rule; None if none passes."""
     best = None
-    for w in grid(inp.step):
+    for w in grid(inp.step, inp.aci["cap"] if inp.aci else None):
         if port_return(w, er) + 1e-12 < objective:
             continue
         if sum(w[t] for t in MANDATE["reserve_eligible"]) + 1e-12 < inp.reserve_minimum:
@@ -250,6 +286,8 @@ def run(inp: Inputs | None = None, prices_path=PRICES_CSV, rates_path=RATES_CSV)
     dates, prices = load_prices(prices_path)
     returns = monthly_returns(prices)
     vol, corr, hist = risk_estimates(returns, inp.window_months)
+    if inp.aci:
+        add_aci_risk(vol, corr, hist, returns, inp.aci)
     er, lineage = expected_returns(inp, load_rates(rates_path), hist)
     objective = MANDATE["cpi_assumption"] + MANDATE["real_return_target"]
     bench = MANDATE["benchmark"]
@@ -321,7 +359,7 @@ def _apply(base: Inputs, change: dict):
 
 
 def max_swing(a, b):
-    return max(abs(a[t] - b[t]) for t in TICKERS)
+    return max(abs(a.get(t, 0.0) - b.get(t, 0.0)) for t in a.keys() | b.keys())
 
 
 def stress(base: Inputs | None = None):
@@ -347,7 +385,7 @@ def allocation_range(cases):
     feas = [c["weights"] for c in cases if c["feasible"]]
     if not feas:
         return None
-    return {t: (min(w[t] for w in feas), max(w[t] for w in feas)) for t in TICKERS}
+    return {t: (min(w[t] for w in feas), max(w[t] for w in feas)) for t in feas[0]}
 
 
 def decision(base_run, cases):
@@ -375,7 +413,7 @@ def pct(x, d=2):
 
 
 def fmt_w(w):
-    return " / ".join(f"{t} {w[t]*100:.0f}%" for t in TICKERS)
+    return " / ".join(f"{t} {w[t]*100:.0f}%" for t in w)
 
 
 def report(base: Inputs | None = None):
