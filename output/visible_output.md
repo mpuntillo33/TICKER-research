@@ -29,7 +29,8 @@
 
 ## AI component and corporate state
 
-- AI status: Not run: AI component not built yet (fail closed, ACI held at 0%).
+- AI status: UNVERIFIED (guard failed or no response; ACI held at 0%): Source text missing: aci_q2fy2026_release.txt
+- Source: `data/aci_q2fy2026_release.txt` (ACI Q2 FY2026 earnings release, 8-K, 2026-10-13); prompt: `prompts/aci_trigger_extraction.md`; saved response: `data/ai_response_aci_q2fy2026.json`.
 - Corporate state (P1 trigger rule): **UNVERIFIED**
   - No verified trigger facts; ACI is held at 0% (fail closed).
 
@@ -88,6 +89,7 @@ Allocation range (min to max across feasible stress cases): BIL 35-60%; IEF 0-5%
 - PASS ACI cap is 0 unless state is INITIATE, never above 8%
 - PASS Every mix holds ACI at or below its cap and sums to 100%
 - PASS Corporate checks all pass (P1 engine)
+- PASS Trigger facts reached the corporate rule only through the AI guard
 
 ## Rule outputs (mechanical; the two-part recommendation is the analyst's, in docs/decision-memo.md)
 

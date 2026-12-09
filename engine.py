@@ -5,6 +5,7 @@ Every number in the app and the docs comes from build(). Education only, not inv
     python engine.py                    # base run -> output/visible_output.md
     python engine.py --aci-price 12.00  # one changed run -> output/locked_run.md (visible output untouched)
     python engine.py --mutation-demo    # show each interface check failing on purpose
+    python engine.py --live             # call Purdue GenAI Studio, save the response, then the base run
 """
 from __future__ import annotations
 
@@ -13,6 +14,7 @@ import math
 from dataclasses import replace
 from pathlib import Path
 
+import ai_monitor as A
 import corporate as C
 import interface as I
 import market_inputs as M
@@ -27,15 +29,17 @@ class InterfaceError(ValueError):
     """A contract between the components is broken. The run stops; nothing is reported as valid."""
 
 
-def trigger_facts():
-    """Guarded trigger facts and the AI status line. Replaced by ai_monitor in checkpoint E."""
-    return None, "Not run: AI component not built yet (fail closed, ACI held at 0%)."
+def guarded_facts(ai: "A.AIResult"):
+    """The only path from the AI component to corporate.trigger_state(): VerifiedFacts or nothing."""
+    if ai.facts and all(isinstance(f, A.VerifiedFacts) for f in ai.facts):
+        return ai.facts
+    return None
 
 
-def build(aci_price: float | None = None, facts=None, ai_status: str | None = None) -> dict:
+def build(aci_price: float | None = None, ai: "A.AIResult | None" = None) -> dict:
     m = M.MARKET
-    if facts is None and ai_status is None:
-        facts, ai_status = trigger_facts()
+    ai = ai or A.run("replay")
+    facts = guarded_facts(ai)
     price = m["ACI_PRICE"] if aci_price is None else aci_price
     # Corporate component (P1 engine). WACC is rebuilt from the shared inputs at this price and rounded
     # to 0.1 pt, as P1 did (7.67% -> 7.7%), so the base case stays $17.89.
@@ -57,7 +61,7 @@ def build(aci_price: float | None = None, facts=None, ai_status: str | None = No
         "corporate": {"risk_free": C.WACC_INPUTS["risk_free"], "erp": C.WACC_INPUTS["erp"],
                       "price_date": C.MARKET["price_date"], "wacc_build": wb, "wacc": wacc, "value": value,
                       "cases": cases, "checks": p1_checks},
-        "facts": facts, "ai_status": ai_status, "state": state, "state_why": state_why, "sleeve": sleeve,
+        "facts": facts, "ai": ai, "ai_status": ai.line(), "state": state, "state_why": state_why, "sleeve": sleeve,
         "inputs": inp, "base_run": base_run, "cases": stress_cases, "ungated": ungated,
         "range": P.allocation_range(stress_cases), "action": action, "reasons": reasons,
         "p2_old": {"weights": p2_old_run["portfolios"]["Constrained lowest-risk mix"]["weights"],
@@ -86,6 +90,9 @@ def check_interfaces(r: dict) -> list[str]:
          all(w.get("ACI", 0.0) <= s["cap"] + 1e-12 and math.isclose(sum(w.values()), 1.0)
              for w in [c_["weights"] for c_ in r["cases"] if c_["feasible"]])),
         ("Corporate checks all pass (P1 engine)", all(ok for _, ok, _ in c["checks"])),
+        ("Trigger facts reached the corporate rule only through the AI guard",
+         (r["facts"] is None and r["state"] == "UNVERIFIED")
+         or (bool(r["facts"]) and all(isinstance(f, A.VerifiedFacts) for f in r["facts"]))),
     ]
     failed = [n for n, ok in checks if not ok]
     if failed:
@@ -184,12 +191,23 @@ def report(r: dict) -> str:
         "",
         f"- AI status: {r['ai_status']}",
     ]
+    L.append(f"- Source: `{A.SOURCE.relative_to(ROOT).as_posix()}` (ACI Q2 FY2026 earnings release, 8-K, "
+             f"2026-10-13); prompt: `{A.PROMPT.relative_to(ROOT).as_posix()}`; saved response: "
+             f"`{A.SAVED.relative_to(ROOT).as_posix()}`.")
     if r["facts"]:
         f = r["facts"][0]
-        L.append(f"- Verified facts ({f.get('period', 'latest quarter')}): identical sales ex-fuel "
-                 f"{f['identical_sales_ex_fuel_pct']:+.1f}%, adj. EBITDA margin {f['adj_ebitda_margin_pct']:.1f}%, "
-                 f"net debt ratio {f['net_debt_ratio']:.2f}, turnaround plan quantifies savings: "
-                 f"{'yes' if f['turnaround_plan_quantified'] else 'no'}.")
+        L += ["", f"Verified facts ({f['period']}), each with its verbatim quote from the release:", "",
+              "| Field | Value | Quote |", "|---|---:|---|"]
+        for label, key, v in (
+                ("Net sales and other revenue ($m)", "net_sales_m", f"{f['net_sales_m']:,.1f}"),
+                ("Identical sales ex-fuel", "identical_sales_ex_fuel_pct", f"{f['identical_sales_ex_fuel_pct']:+.1f}%"),
+                ("Adjusted EBITDA ($m)", "adj_ebitda_m", f"{f['adj_ebitda_m']:,.1f}"),
+                ("Adjusted EBITDA margin", "adj_ebitda_margin_pct", f"{f['adj_ebitda_margin_pct']:.1f}%"),
+                ("Net debt ratio", "net_debt_ratio", f"{f['net_debt_ratio']:.2f}"),
+                ("Guidance status", "guidance_status", f["guidance_status"])):
+            L.append(f"| {label} | {v} | \"{A.norm(f['quotes'][key]).replace('|', '/')}\" |")
+        L += ["", "- Turnaround plan quantifies cost savings: no (analyst fact, not extracted: the plan is due by "
+              "the Q4 FY2026 call)."]
     L += [f"- Corporate state (P1 trigger rule): **{r['state']}**"] + [f"  - {w}" for w in r["state_why"]]
     L += [
         "",
@@ -260,13 +278,17 @@ def main(argv=None, visible=None, locked=None):
     ap.add_argument("--aci-price", type=float, help="Override ACI's price (USD per share) for one run; "
                     "writes output/locked_run.md and leaves output/visible_output.md unchanged")
     ap.add_argument("--mutation-demo", action="store_true", help="Show each interface check failing on purpose")
+    ap.add_argument("--live", action="store_true", help="Call Purdue GenAI Studio (key from .env), save the "
+                    "response to data/, then write the base run")
     a = ap.parse_args(argv)
     if a.mutation_demo:
         for name, msg in mutation_demo():
             print(f"- {name}\n    -> {msg}")
         return None
     out = Path(locked or LOCKED) if a.aci_price is not None else Path(visible or VISIBLE)
-    text = report(build(aci_price=a.aci_price))
+    if a.live and a.aci_price is not None:
+        ap.error("--live is for the base run only; the locked run replays the saved response.")
+    text = report(build(aci_price=a.aci_price, ai=A.run("live") if a.live else None))
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(text, encoding="utf-8")
     print(text)

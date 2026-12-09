@@ -28,7 +28,7 @@ What the capstone reuses from Project 1 (tag `p1-final`, branch PROJECT-1) and P
 | R6 | P1 monitoring triggers written as code (`corporate.trigger_state`), word for word from the P1 memo's trigger table | `corporate.py` | The P1 triggers were prose; the capstone needs them to set ACI's cap | `tests/test_interface.py` (Q2 facts give WATCH; each do-not-initiate trigger; every initiation condition) |
 | R7 | WACC rebuilt from the shared inputs at the run's price and rounded to 0.1 pt as P1 did (7.67% gives 7.7%), instead of P1's fixed 7.7% driver | `engine.py` | So a shared-input or price change reaches ACI's value; the base case stays $17.89 | `test_end_to_end_capstone_baseline` |
 
-New capstone files (not reused): `market_inputs.py`, `interface.py`, `engine.py`, `tests/test_market_inputs.py`, `tests/test_interface.py`, `tests/test_integration.py`. `output/visible_output.md` is now written by the capstone `engine.py` (it replaces P2's file of the same name).
+New capstone files (not reused): `market_inputs.py`, `interface.py`, `engine.py`, `ai_monitor.py` (AI component: AI call = `extract_triggers()`, guard = `validate_extraction()`), `prompts/aci_trigger_extraction.md`, `.env.example`, `tests/test_market_inputs.py`, `tests/test_interface.py`, `tests/test_integration.py`, `tests/test_ai_monitor.py` (synthetic fixtures only, labeled as such). `output/visible_output.md` is now written by the capstone `engine.py` (it replaces P2's file of the same name).
 
 ## P2 carry-over, to be replaced
 

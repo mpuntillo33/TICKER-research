@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import ai_monitor as A  # noqa: E402
 import corporate as C  # noqa: E402
 import engine as E  # noqa: E402
 import market_inputs as M  # noqa: E402
@@ -13,6 +14,13 @@ GOOD = {"identical_sales_ex_fuel_pct": 0.5, "adj_ebitda_margin_pct": 4.4, "net_d
         "turnaround_plan_quantified": True}
 Q2 = {"identical_sales_ex_fuel_pct": -0.8, "adj_ebitda_margin_pct": 4.1, "net_debt_ratio": 2.42,
       "turnaround_plan_quantified": False}
+
+
+def _synthetic(*quarters):
+    """SYNTHETIC test fixture, not a model response: bypasses the guard on purpose to reach states
+    one real release cannot produce (INITIATE needs two quarters)."""
+    return A.AIResult("REPLAY", model="synthetic-fixture", called_at="n/a",
+                      facts=[A.VerifiedFacts(q, period="synthetic", quotes={}) for q in quarters])
 
 
 def _mix(r):
@@ -31,10 +39,10 @@ def test_end_to_end_capstone_baseline():
 
 def test_contradiction_corporate_verdict_binds_the_optimizer():
     """The optimizer wants ACI (high value-gap return), but P1's rule says WATCH: ACI must stay at 0%."""
-    watch = E.build(facts=[Q2], ai_status="test fixture")
+    watch = E.build(ai=_synthetic(Q2))
     assert watch["state"] == "WATCH" and _mix(watch)["ACI"] == 0.0
     assert watch["ungated"]["portfolios"]["Constrained lowest-risk mix"]["weights"]["ACI"] > 0
-    init = E.build(facts=[GOOD, GOOD], ai_status="test fixture")   # all initiation conditions met at $13.09
+    init = E.build(ai=_synthetic(GOOD, GOOD))   # all initiation conditions met at $13.09
     assert init["state"] == "INITIATE" and _mix(init)["ACI"] > 0
     E.check_interfaces(watch)
     E.check_interfaces(init)
