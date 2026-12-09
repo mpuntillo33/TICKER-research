@@ -1,4 +1,6 @@
-"""Project 2 engine: every number in the app and the memo comes from this module.
+"""Investment component (reused from Project 2, tag p2-final, engine.py; renamed for the capstone).
+
+Project 2 engine: every number in the app and the memo comes from this module.
 
 Education only, not investment advice.
 

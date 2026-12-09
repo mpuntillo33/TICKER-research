@@ -1,4 +1,5 @@
-"""Known-answer and failure tests. Run: python -m pytest -q"""
+"""Investment component tests, reused from Project 2 (p2-final tests/test_engine.py).
+Run: python -m pytest -q"""
 import math
 import sys
 from pathlib import Path
@@ -6,7 +7,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import engine as e  # noqa: E402
+import portfolio as e  # noqa: E402
 
 # Lab 15 Meridian training case, mapped onto the four tickers.
 MERIDIAN_ER = {"BIL": 0.035, "IEF": 0.043, "LQD": 0.050, "VT": 0.080}
@@ -102,3 +103,12 @@ def test_bad_prices_fail_loudly(tmp_path):
 
 def test_weights_sum_to_one_on_grid():
     assert all(math.isclose(sum(w.values()), 1.0) for w in e.grid(0.05))
+
+
+def test_known_answer_p2_base_mix_35_5_0_60():
+    """Project 2 base case (decision memo, as of 2026-10-05): 35/5/0/60, 6.55% return, 9.25% vol, PILOT."""
+    base_run, cases = e.stress()
+    p = base_run["portfolios"]["Constrained lowest-risk mix"]
+    assert _same(p["weights"], _w(.35, .05, 0, .60))
+    assert round(p["return"], 4) == 0.0655 and round(p["volatility"], 4) == 0.0925
+    assert e.decision(base_run, cases)[0] == "PILOT"

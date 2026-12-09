@@ -1,13 +1,13 @@
 """Project 2 committee app. Run: streamlit run app.py
 
-All math lives in engine.py; this file only collects inputs and renders results.
+All math lives in portfolio.py; this file only collects inputs and renders results.
 """
 from pathlib import Path
 
 import pandas as pd
 import streamlit as st
 
-import engine as e
+import portfolio as e
 
 st.set_page_config(page_title="Project 2 - Reserve Portfolio Committee App", layout="wide")
 
