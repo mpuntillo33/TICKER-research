@@ -43,6 +43,6 @@ These files are still Project 2's and must not be submitted as capstone work unt
 | `docs/transcript-video-2.txt` | P2 carry-over, to be replaced |
 | `docs/transcript-video-3.txt` | P2 carry-over, to be replaced |
 | `output/changed-input.md` | P2 carry-over, to be replaced |
-| `README.md`, `app.py` | P2 carry-over, to be replaced in checkpoint F |
+| `README.md`, `app.py` | Replaced in checkpoint F (capstone README; display-only app that renders engine.report()) |
 
 Not reused: P1 `comps.py`, `app.ipynb`, `tools/`, P1 docs and PDFs (they stay at `p1-final`).
