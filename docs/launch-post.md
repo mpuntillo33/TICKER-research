@@ -1,6 +1,6 @@
 # My stock model and my portfolio model disagreed, and the AI almost got blamed
 
-**AI use:** I used Claude (Anthropic, Claude Opus 5.5) to help write the code and the first draft of this post, and Purdue GenAI Studio (model `gpt-oss:120b`) inside the system to read a company's earnings release. The analysis and the decision are mine (Max Puntillo).
+**AI use:** I used Claude (Anthropic, Claude Opus 5.5) to help write the code and the first draft of this post, and Purdue GenAI Studio (model `gpt-oss:120b`) inside the system to read a company's earnings release. I also used a Claude chat (Claude Sonnet 5.5) to review the plan, check the form of my Locked record and drafts, and help with commands. The analysis and the decision are mine (Max Puntillo).
 **Education only, not investment advice.**
 
 *Draft for Substack. Capstone, FIN 43900 (AI Finance), Purdue.*
@@ -21,7 +21,7 @@ That fix moved the portfolio. My Project 2 answer had been a pilot at **35% bill
 
 The connection is deliberately small. The valuation side sends three things: ACI's value gap, its beta, and a trigger state from rules I wrote in Project 1. The gap becomes a return by assuming it closes evenly over five years: ($17.89 / $13.09)^(1/5) - 1, about **6.45%** a year. Add the cost of equity, and ACI's expected return is **18.91%**, far above anything else in the portfolio.
 
-So the optimizer wants it. Without a gate it would put **5%** of the reserve into ACI. But my Project 1 rules say "watch": no quarter yet shows identical-store sales at or above zero with an EBITDA margin of at least 4.3%, and the company's turnaround plan doesn't yet put numbers on its cost savings. In this system the corporate verdict wins. ACI's cap is zero unless the state is "initiate", so the reserve holds **0%** ACI. Catching that contradiction is what the integration is for.
+So the optimizer wants it. Without a gate it would put **5%** of the reserve into ACI. But my Project 1 rules say "watch": there are not yet two consecutive quarters with identical sales excluding fuel >= 0% and margin >= 4.3%, and the company's turnaround plan doesn't yet put numbers on its cost savings. In this system the corporate verdict wins. ACI's cap is zero unless the state is "initiate", so the reserve holds **0%** ACI. Catching that contradiction is what the integration is for.
 
 ## Where the AI comes in
 

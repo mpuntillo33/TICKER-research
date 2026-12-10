@@ -1,17 +1,19 @@
 # Decision Memo: Integrated ACI + Reserve Portfolio System
 
-**AI use:** I used Claude (Anthropic, Claude Opus 5.5) to help write the code, tests and first drafts of this memo, and Purdue GenAI Studio (model `gpt-oss:120b`) inside the system to read ACI's Q2 FY2026 earnings release. The analysis and the decision are mine (Max Puntillo). The full record is in [validation-and-ai-use.md](validation-and-ai-use.md).
+**AI use:** I used Claude (Anthropic, Claude Opus 5.5) to help write the code, tests and first drafts of this memo, and Purdue GenAI Studio (model `gpt-oss:120b`) inside the system to read ACI's Q2 FY2026 earnings release. I also used a Claude chat (Claude Sonnet 5.5) to review the plan, check the form of my Locked record and drafts, and help with commands. The analysis and the decision are mine (Max Puntillo). The full record is in [validation-and-ai-use.md](validation-and-ai-use.md).
 **Education only, not investment advice.**
 
-To: Investment committee, $100 million reserve · From: Max Puntillo, lead analyst · Market inputs as known on **2026-10-16** (stale; see limitations) · Numbers frozen at tag `capstone-rc1`; every figure traces to [output/visible_output.md](../output/visible_output.md)
+To: Investment committee, $100 million reserve · From: Max Puntillo, lead analyst · Market inputs as known on **2026-10-16** (stale; see limitations) · Numbers frozen at tag `capstone-rc1`; every figure traces to [output/visible_output.md](../output/visible_output.md) or, for the changed-price run, [output/locked_run.md](../output/locked_run.md)
 
 ## Recommendation
 
-**Part (a), the action:** [MAX DECIDES: ACI weight, reserve mix, and the conditions attached to them]
+**Part (a), the action:** Keep ACI on WATCH and hold it at 0% of the reserve. Allocate the rest as the rule outputs: BIL 45 / IEF 5 / LQD 5 / VT 45. The valuation gap ($17.89 vs $13.09) and the optimizer both favor ACI, but the Project 1 trigger rules say not yet, and the integration lets that verdict win.
 
-**Part (b), the system:** [MAX DECIDES: approve, revise, defer or reject the system for decision use, and why]
+**Part (b), the system:** I approve the system for use on this reserve, with conditions. Two things in the evidence support that. First, the integration caught a contradiction I would have missed: the optimizer wanted 5% in ACI, and the Project 1 trigger state (WATCH) correctly held it at 0%. My own AI-off prediction in the Locked record expected INITIATE and a 5% weight, and the system showed that was wrong. A +$1.00 price change moved alpha from 6.45% to 4.89% but did not change the state or the mix. Second, the guard rejected a correct AI extraction for the wrong reason, I found and fixed the rule, and the saved response then passed unedited.
 
-**Committee ask:** [MAX DECIDES]
+Conditions on the approval: approval holds only while the market inputs are refreshed (they are frozen as of 2026-10-16) and while the trigger facts come from a guard-verified release. If either lapses, the system must return UNVERIFIED and hold ACI at 0%.
+
+**Committee ask:** Approve the 45/5/5/45/0 mix with ACI at 0%, and approve the system for quarterly re-runs. Do not approve any ACI weight until the INITIATE conditions above are met.
 
 ### What the system's rules output (mechanical; the recommendation above is mine)
 
@@ -41,7 +43,7 @@ The corporate component (my Project 1 DCF of ACI) sends three things to the inve
 
 - **ACI value:** DCF base **$17.89** per share (low case $7.92, high case $24.74) against a price of **$13.09** (2026-10-16 close). Cost of equity 12.47%; WACC built at 7.67% and rounded to 7.7%, as in P1. All 12 P1 engine checks pass.
 - **ACI operating facts** (Q2 FY2026 earnings release, 8-K of 2026-10-13, extracted by GenAI Studio and passed by the code guard): identical sales ex-fuel -0.8%; adjusted EBITDA $784.0m; margin 4.1% of net sales of $18,894.7m; net debt ratio 2.42; full-year outlook withdrawn. The turnaround plan does not yet quantify cost savings (my fact, not extracted).
-- **Why WATCH:** no quarter shows identical sales >= 0% with margin >= 4.3%, and the turnaround plan does not quantify savings. No do-not-initiate trigger fires: identical sales are not below -1.0%, margin is not below 4.0%, and net debt is not above 2.75.
+- **Why WATCH:** there are not yet two consecutive quarters with identical sales >= 0% and margin >= 4.3%, and the turnaround plan does not quantify savings. No do-not-initiate trigger fires: identical sales are not below -1.0%, margin is not below 4.0%, and net debt is not above 2.75.
 - **Market inputs**, one set for both components: DGS10 5.10% (observed 2026-10-15, known 2026-10-16); DGS3MO 4.28%; Baa 6.47% (September monthly); ERP 4.14% (Damodaran, over DGS10). Risk uses 59 monthly returns, 2021-10 to 2026-09.
 
 ## Material assumptions and sensitivities
@@ -61,9 +63,18 @@ Every stress case stays feasible and none moves a weight 25 points or more, so t
 
 ## Risks, limits and triggers
 
-**What the system cannot establish:** [MAX DECIDES]
+**What the system cannot establish:**
 
-**Reversal triggers:** [MAX DECIDES]
+- Whether ACI's value gap is real. The $17.89 base case is my estimate, and the 5-year even closing of the gap is an assumption.
+- Anything after 2026-10-16. All market inputs are frozen.
+- That the AI reads other filings correctly. It was verified on one release (Q2 FY2026), and the guard checks quotes and arithmetic, not whether the model picked the right figures.
+- The cost-savings trigger. That is my own judgment ("no"), not extracted or tested.
+- ACI's 36.48% volatility, which rests on a 25% idiosyncratic-risk assumption.
+
+**Reversal triggers:**
+
+- Move to INITIATE (ACI weight can rise above 0%, up to the 5% grid maximum): if there are 2 consecutive quarters with identical sales ex-fuel >= 0% and adjusted EBITDA margin >= 4.3%, and the turnaround plan quantifies its cost savings, and the price is at or below $15.
+- Move to DO NOT INITIATE: if a quarter breaches the do-not-initiate thresholds: identical sales ex-fuel below -1.0%, adjusted EBITDA margin below 4.0%, or net debt ratio above 2.75. Today's values are -0.8% identical sales, 4.1% margin and a 2.42 net debt ratio.
 
 **Limitations recorded in the output:** market inputs are frozen as known on 2026-10-16 and were not refreshed for the submission date (2026-12-10); the AI component reads one release, while P1's INITIATE rule needs two consecutive quarters; ACI's risk comes from a single-index model, not its own price history.
 
