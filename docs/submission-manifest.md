@@ -1,21 +1,25 @@
-# Project 2 submission manifest
+# Capstone submission manifest
 
-Max Puntillo · FIN 43900 · Project 2: Investment Management Application
-**AI use:** Claude (Anthropic, Claude Opus 5.5) assisted the code and drafts; the analysis and decision are mine. **Education only, not investment advice.**
+**AI use:** I used Claude (Anthropic, Claude Opus 5.5) to help write the code, tests and drafts, and Purdue GenAI Studio (model `gpt-oss:120b`) inside the system to read ACI's Q2 FY2026 earnings release. The analysis and the decision are mine (Max Puntillo).
+**Education only, not investment advice.**
 
-Repository: https://github.com/mpuntillo33/TICKER-research/tree/PROJECT-2 · Frozen tag: `p2-final` (https://github.com/mpuntillo33/TICKER-research/tree/p2-final)
+Max Puntillo · FIN 43900 · Capstone: Integrated Financial Analysis System
+
+Repository: https://github.com/mpuntillo33/TICKER-research/tree/CAPSTONE · Frozen tag: `capstone-final` (https://github.com/mpuntillo33/TICKER-research/tree/capstone-final) [MAX DECIDES: confirm after tagging]
 
 | # | Item | Location | Status |
 |---|---|---|---|
-| 1 | Repository (public) | https://github.com/mpuntillo33/TICKER-research/tree/p2-final | Frozen at tag `p2-final` |
-| 2 | README: decision, user, setup, map, sources, limitations | https://github.com/mpuntillo33/TICKER-research/blob/p2-final/README.md | Ready |
-| 3 | Runnable source and dependencies | [engine.py](https://github.com/mpuntillo33/TICKER-research/blob/p2-final/engine.py), [app.py](https://github.com/mpuntillo33/TICKER-research/blob/p2-final/app.py), [requirements.txt](https://github.com/mpuntillo33/TICKER-research/blob/p2-final/requirements.txt), [tests](https://github.com/mpuntillo33/TICKER-research/blob/p2-final/tests/test_engine.py) | 12 tests pass; no credentials needed, so no `.env.example` |
-| 4 | Visible executed output | [output/visible_output.md](https://github.com/mpuntillo33/TICKER-research/blob/p2-final/output/visible_output.md), [output/changed-input.md](https://github.com/mpuntillo33/TICKER-research/blob/p2-final/output/changed-input.md) | Inputs, as-of date 2026-10-05, decision visible without running code |
-| 5 | Decision memo | https://github.com/mpuntillo33/TICKER-research/blob/p2-final/docs/decision-memo.md | Attached to Brightspace |
-| 6 | Validation and AI-use record, with the Locked Changed-Input Record | https://github.com/mpuntillo33/TICKER-research/blob/p2-final/docs/validation-and-ai-use.md | Attached; prediction commit c45dab4, run commit 806ac1f, result ff39fe7 |
-| 7 | Research evolution (Edition A/B) | — | Not required for Project 2 (course ruling 2026-10-14) |
-| 8 | Video 1: how the system and my thinking changed, plus one AI output checked | https://youtu.be/BqqYqsYnSxI · "Project 2 Video 1" · 2:54 | Unlisted. Index: 0:00 statements · 0:55 AI-output check · 1:40 expected-return method change · 2:27 locked-test change |
-| 9 | Video 2: code walkthrough | https://youtu.be/Sv0nAIcQ5as · "Project 2 Video 2" · 4:36 | Unlisted. Index: 0:00 statements · 0:20 data flow and engine functions · 3:05 tests (12 passed) · 3:37 locked changed-input record · 4:14 failure mode |
-| 10 | Video 3: committee presentation, opens with the live app | https://youtu.be/uQaZt4iTnvU · "Project 2 Video 3" · 3:44 | Unlisted. Index: 0:00 statements · 0:07 live app demo · 0:57 live T-bill override (stop condition) · 1:38 recommendation · 2:19 risks · 3:00 triggers · 3:24 committee ask |
-| 11 | Corrected transcripts | [video 1](https://github.com/mpuntillo33/TICKER-research/blob/p2-final/docs/transcript-video-1.txt), [video 2](https://github.com/mpuntillo33/TICKER-research/blob/p2-final/docs/transcript-video-2.txt), [video 3](https://github.com/mpuntillo33/TICKER-research/blob/p2-final/docs/transcript-video-3.txt) | Attached |
-| 12 | Access confirmation | Repository is public; all three videos opened logged out in an incognito window on 2026-11-23 | Confirmed |
+| 1 | Repository (public) | https://github.com/mpuntillo33/TICKER-research/tree/capstone-final | [MAX DECIDES: frozen at tag `capstone-final`] |
+| 2 | README: decision, user, setup, map, sources, limitations | https://github.com/mpuntillo33/TICKER-research/blob/capstone-final/README.md | Draft ready |
+| 3 | Runnable source, dependencies, `.env.example` | [engine.py](https://github.com/mpuntillo33/TICKER-research/blob/capstone-final/engine.py), [app.py](https://github.com/mpuntillo33/TICKER-research/blob/capstone-final/app.py), [requirements.txt](https://github.com/mpuntillo33/TICKER-research/blob/capstone-final/requirements.txt), [.env.example](https://github.com/mpuntillo33/TICKER-research/blob/capstone-final/.env.example), [tests/](https://github.com/mpuntillo33/TICKER-research/tree/capstone-final/tests) | [MAX DECIDES: pytest pass count from the cold run]; runs with no key (replay) |
+| 4 | Visible executed output | [output/visible_output.md](https://github.com/mpuntillo33/TICKER-research/blob/capstone-final/output/visible_output.md), [output/locked_run.md](https://github.com/mpuntillo33/TICKER-research/blob/capstone-final/output/locked_run.md) | Inputs, as-of dates (market inputs as known 2026-10-16), AI status, state and rule outputs visible without running code |
+| 5 | Decision memo | https://github.com/mpuntillo33/TICKER-research/blob/capstone-final/docs/decision-memo.md | [MAX DECIDES: attached to Brightspace] |
+| 6 | Validation and AI-use record, with the Locked Changed-Input Record | https://github.com/mpuntillo33/TICKER-research/blob/capstone-final/docs/validation-and-ai-use.md | [MAX DECIDES: prediction commit, run commit, result commit] |
+| 7 | Research evolution (Edition A/B) | — | Not submitted: Editions A and B are the student's own for the capstone (course ruling 2026-11-10) |
+| 8 | Video 1: how I built it with AI, one tested AI output (max 6:00) | [MAX DECIDES: YouTube link] · [title] · [length] | [MAX DECIDES: Unlisted or Public; timestamp index] |
+| 9 | Video 2: technical overview (max 10:00) | [MAX DECIDES: YouTube link] · [title] · [length] | [MAX DECIDES: Unlisted or Public; timestamp index] |
+| 10 | Video 3: committee presentation, opens with the system running live (max 8:00) | [MAX DECIDES: YouTube link] · [title] · [length] | [MAX DECIDES: Unlisted or Public; timestamp index] |
+| 11 | Corrected transcripts | [video 1](https://github.com/mpuntillo33/TICKER-research/blob/capstone-final/docs/transcript-video-1.txt), [video 2](https://github.com/mpuntillo33/TICKER-research/blob/capstone-final/docs/transcript-video-2.txt), [video 3](https://github.com/mpuntillo33/TICKER-research/blob/capstone-final/docs/transcript-video-3.txt) | [MAX DECIDES: placeholders until the videos are captioned and corrected] |
+| 12 | Access confirmation | [MAX DECIDES: repository public; all three videos opened logged out on DATE] | [MAX DECIDES] |
+| 13 | Launch-post draft | https://github.com/mpuntillo33/TICKER-research/blob/capstone-final/docs/launch-post.md | Draft (publishing optional, not graded) |
+| 14 | AI-component pointer | [ai_monitor.py](https://github.com/mpuntillo33/TICKER-research/blob/capstone-final/ai_monitor.py): `extract_triggers()` (live call, Purdue GenAI Studio `gpt-oss:120b`) and `validate_extraction()` (guard); prompt [prompts/aci_trigger_extraction.md](https://github.com/mpuntillo33/TICKER-research/blob/capstone-final/prompts/aci_trigger_extraction.md); saved response [data/ai_response_aci_q2fy2026.json](https://github.com/mpuntillo33/TICKER-research/blob/capstone-final/data/ai_response_aci_q2fy2026.json) | Validation evidence: [validation-and-ai-use.md](https://github.com/mpuntillo33/TICKER-research/blob/capstone-final/docs/validation-and-ai-use.md) sections 8-10; [tests/test_ai_monitor.py](https://github.com/mpuntillo33/TICKER-research/blob/capstone-final/tests/test_ai_monitor.py) |

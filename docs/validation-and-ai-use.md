@@ -1,117 +1,155 @@
-\## Locked Changed-Input Record — prediction (written AI-off, committed before the run)
+# Validation and AI-Use Record: Integrated ACI + Reserve Portfolio System
 
-\- Written by: Max Puntillo, 11/23/2026, 5:04PM
-
-\- Input changed: Equity Risk Premium over T-bills
-
-\- Old value (units): 4.00%
-
-\- New value (units): 4.50%
-
-\- Expected direction (constrained mix, return, volatility) and why: Volatility will increase as the risk premium does, but so will the return, most likely proportionally to the volatility increase. BIL will most likely change as I think they are the most risky, so a decrease in BIL will most likely occur.
-
-\- Expected decision effect (does PILOT change?): PILOT: at least one stress case will not pass or will swing BIL, IEF, LQD, or VT's weight by 25 points or more. Fund small same as 4.00% and go from there.
-
-\- Command I will run: .\\.venv\\Scripts\\python engine.py --equity-premium 4.5 --out output/changed-input.md
-
-
-
-\- Revised: 5:17 PM. Changed the new value from 5.00% to 4.50% because 5.00% was already visible in the app's stress table.
-
-
-
-
-
-\## Locked Changed-Input Record — actual result (written after the run)
-
-\- Run commit: 806ac1f (prediction commit c45dab4)
-
-\- Actual direction (mix, return, volatility): Constrained mix (BIL/IEF/LQD/VT) is now 45 / 0 / 0 / 55, constrained return went up 0.02 percentage points, to 6.57%, and volatility actually dropped almost a whole percent, now at 8.27%.
-
-\- Actual decision effect: Decision is still PILOT (unchanged).
-
-\- Prediction vs. actual (which parts matched, which missed): Actual decision effect outcome and return matched the prediction, but mix and volatility actually worked opposite of my prediction (more BIL, not less, and volatility actually dropped a percent).
-
-\- Diagnosis (for each miss: the finance reason, using the rows that moved and the ones that didn't): Volatility dropped because the mix shifted to a less risky mix, fully weighing only BIL and VT, which leads me to believe BIL is actually one of the more secure, less risky bonds, and IEF and LQD are more risky and volatile. To conclude why the mix shifted, it is because the BIL is one of the least volatile bond options, which then explains why the heavier weighing of it in the actual result caused the overall volatility to go down. 
-
-
-
----
-
-# Validation and AI-Use Record
-
-**AI use:** Claude (Anthropic, Claude Opus 5.5, used in the Claude app on 2026-11-23) helped write the engine, app, tests and drafts of these docs. The two Locked Changed-Input sections above were written by me with AI off. Every other claim below was checked as described. The analysis and decision are mine.
+**AI use:** I used Claude (Anthropic, Claude Opus 5.5) to help write the code, tests and first drafts of this record, and Purdue GenAI Studio (model `gpt-oss:120b`) inside the system to read ACI's Q2 FY2026 earnings release. The analysis and the decision are mine (Max Puntillo).
 **Education only, not investment advice.**
+
+Numbers are frozen at tag `capstone-rc1` and trace to [output/visible_output.md](../output/visible_output.md) unless marked otherwise.
 
 ## 1. Data ledger
 
-| Input | Source and link | As of / vintage | Units and definition | Transformation | Exclusions, revisions, licensing |
-|---|---|---|---|---|---|
-| BIL, IEF, LQD, VT prices | Yahoo Finance historical data ([BIL](https://finance.yahoo.com/quote/BIL/history/), [IEF](https://finance.yahoo.com/quote/IEF/history/), [LQD](https://finance.yahoo.com/quote/LQD/history/), [VT](https://finance.yahoo.com/quote/VT/history/)) | Monthly, Oct 2021 to Sep 2026; downloaded 2026-10-20 (Lab 14) | USD adjusted close (dividends reinvested, net of fund fees) | Simple monthly returns; annualized volatility = monthly SD × √12; sample correlations | 60 prices → 59 returns; no rows dropped. Adjusted closes can be restated after later distributions. Personal, educational use under Yahoo terms. |
-| DGS3MO (signal) | [FRED/ALFRED DGS3MO](https://fred.stlouisfed.org/series/DGS3MO) | Obs 2026-10-02, as known 2026-10-05 | Percent per year, 3-month constant-maturity Treasury yield | ÷100; minus BIL fee → BIL expected return; plus equity premium minus VT fee → VT expected return | Point-in-time rule: latest value published on or before the decision date. Lab 17 audit: no material revisions. FRED data are public. |
-| DGS10 | [FRED/ALFRED DGS10](https://fred.stlouisfed.org/series/DGS10) | Obs 2026-10-02, as known 2026-10-05 | Percent per year | ÷100; minus IEF fee | Same rule; Lab 17 known-answer value. |
-| BAA | [FRED/ALFRED BAA](https://fred.stlouisfed.org/series/BAA) | Sep 2026 monthly, as known 2026-10-05 | Percent per year, Moody's Baa corporate yield | ÷100; minus 0.75% credit haircut; minus LQD fee | Same rule. Baa is a lower-rated proxy than LQD's average holding; the haircut covers that and expected losses (assumption, stressed). |
-| Expense ratios | Issuer pages: SSGA (BIL 0.1353%), iShares (IEF 0.15%, LQD 0.14%), Vanguard (VT 0.06%) | Checked 2026-11-23 | Percent per year | Subtracted only from yield-based returns | Not subtracted from historical returns, which are already net of fees (avoids double counting). |
-| Mandate numbers | Lab 13 mandate | Course case | Reserve $100m, $0.75m quarterly distribution, 4 quarters | Reserve minimum = 4 × 0.75 ÷ 100 = 3.0% | No private data used anywhere in the repo. |
+| Input | Value | Source | Observation / as known |
+|---|---|---|---|
+| Risk-free rate (DGS10) | 5.10% | FRED DGS10 | obs 2026-10-15, known 2026-10-16 |
+| T-bill (DGS3MO) | 4.28% | FRED DGS3MO, hand-checked by me on FRED | obs 2026-10-15, known 2026-10-16 |
+| Baa yield | 6.47% | FRED/ALFRED BAA, September 2026 monthly | latest month known on 2026-10-16 |
+| Equity risk premium | 4.14% | Damodaran implied ERP over DGS10 | 2026-09 |
+| ACI price | $13.09 | 2026-10-16 close | 2026-10-16 |
+| ACI fundamentals | FY2025 10-K, Q1 FY2026 10-Q, Q2 FY2026 release | SEC EDGAR | bridge balance sheet 2026-09-12 |
+| ACI trigger facts | see section 8 | Q2 FY2026 earnings release, 8-K Ex. 99.1, saved as `data/aci_q2fy2026_release.txt` | release dated 2026-10-13 |
+| ETF prices (BIL, IEF, LQD, VT) | monthly adjusted closes | Yahoo Finance | 2021-10-01 to 2026-09-01, 59 monthly returns |
 
-**Timing boundary:** every yield must have been published by 2026-10-05, and the last price month is September 2026, so no input is from after the decision date. The test `test_point_in_time_rule_blocks_later_vintage` enforces the yield rule.
+All market inputs are in one file, `data/market_as_known.csv`, read by `market_inputs.py`. A value not yet published on the as-of date is refused.
 
-## 2. Conventions (one definition used everywhere)
+**Named limitation: stale inputs.** Market inputs are frozen at 2026-10-16 and were not refreshed for the submission date (2026-12-10).
 
-Weights are fractions, long-only, on a 5-point grid summing to 100%. Returns are annual, nominal, in decimals. Volatility is the annualized standard deviation of monthly returns. "Reserve-eligible" means BIL + IEF. The benchmark is 40% LQD / 60% VT. The constrained portfolio is the lowest-volatility grid mix that passes every rule.
+## 2. Conventions (one definition each)
+
+- Risk-free rate = DGS10. The ERP is measured over the same bond.
+- Equity expected return = DGS10 + beta x ERP, on both sides: VT (beta 1) in the portfolio, and ACI's cost of equity (beta 1.78) in the DCF.
+- ACI's return in the portfolio = cost of equity + value-gap alpha, where alpha = (value / price)^(1/5) - 1.
+- ACI's cap = 0% unless the corporate state is INITIATE; never above the 8% issuer limit (5% on the 5-point grid).
+- Returns are annual decimals; money is USD millions except per-share values; one as-of date, 2026-10-16.
+- WACC is rebuilt from the shared inputs (7.67%) and rounded to 0.1 pt (7.7%), as in Project 1.
 
 ## 3. Validation register
 
-| # | Test | What it protects | Result |
-|---|---|---|---|
-| 1 | Meridian known answer: engine reproduces Lab 15's 0/20/25/55 mix, 6.51% return, 9.44% volatility | Optimizer logic | Pass |
-| 2 | Meridian with 7% equity reproduces Lab 15's 0/10/10/80 | Optimizer response to an input change | Pass |
-| 3 | Lab 14 benchmark volatility by hand: √0.010944 = 10.46% | Covariance math, including the correlation term | Pass |
-| 4 | Lab 13 reserve minimum = 4 × 0.75 ÷ 100 = 3.0% | Mandate translation | Pass |
-| 5 | Own-universe historical case reproduces Lab 15's 60% BIL / 40% VT, 6.61%, 6.05% | Data file and estimator unchanged since Lab 15 | Pass |
-| 6 | Point-in-time rule: on 2026-10-05 DGS3MO = 4.19% (obs 2 Oct), not 4.22% (published 6 Oct); a date before any vintage raises an error | No look-ahead in the signal | Pass |
-| 7 | Signal bridge: BIL return = 4.19% − 0.1353%; VT = 4.19% + 4% − 0.06% | Units and fee bridge | Pass |
-| 8 | Baselines fail for the stated rule only (equal weight: return; benchmark: reserve) | Mandate verdicts | Pass |
-| 9 | Directional: a higher equity premium raises VT's expected return | Sign of the driver | Pass |
-| 10 | Failure test: a 5% cost drag makes 6.5% unreachable → no feasible mix → REJECT | Highest-risk claim that the process can say no | Pass |
-| 11 | Bad price data (a zero price) stops the run with an error | Fails loudly, not silently | Pass |
-| 12 | Every grid mix sums to 100% | Weight construction | Pass |
-
-Run with `python -m pytest -q` → `12 passed`.
-
-## 4. Independent checks
-
-- **Signal value:** DGS3MO 4.19% (2 Oct 2026), 4.22% (5 Oct) and 4.21% (6 Oct) were read by hand from the FRED page in Lab 17 (29 Oct 2026). They match `data/rates_as_known.csv`.
-- **Fees:** each expense ratio was read from its issuer page, not from Claude.
-- **Optimizer:** cross-checked against the Lab 15 engine on two cases (tests 1, 2 and 5). The Project 2 engine is new code, so this confirms it reproduces the earlier, separately written lab results.
-
-## 5. Highest-risk claim and stress results
-
-The highest-risk claim is that the constrained mix is a stable answer. The stress run (app, Stress & range tab; [output/visible_output.md](../output/visible_output.md)) tests estimates (equity premium ±1 pt, T-bill signal ±50 bp), the window (last 36 months), costs (+25 and +50 bp) and constraints (reserve minimum 10%), plus the historical-returns method. Two cases fire the stop condition (T-bill −50 bp: 40-point swing into IEF; historical returns: 25 points). **That limitation drives the action:** the recommendation is a pilot, not adoption.
-
-## 6. Cold run
-
-Both runs by Max on his Windows laptop, 2026-11-23, each recorded as one continuous screen recording (kept as evidence, not submitted), using README commands only, starting from the home folder with a fresh clone and a fresh virtual environment.
-
-| Run | Time | Result |
+| Claim | Test (file) | Result |
 |---|---|---|
-| 1 | about 6:46 PM, 5 min 51 s | **Failed.** An old `C:\Users\maxpu\TICKER-research` folder from an earlier lab already existed, so `git clone` refused to overwrite it and `cd TICKER-research` entered the old copy. Its requirements installed Jupyter, `pytest` was missing and `app.py` did not exist. |
-| Fix | commit 13c9ecc | README now clones into a dedicated folder (`p2-app`) and warns that an existing folder with that name makes `git clone` stop. |
-| 2 | about 7:07 PM, 6 min | **Passed.** Fresh clone into `p2-app`, fresh venv, `pip install -r requirements.txt`, `python -m pytest -q` showed `12 passed`, and `streamlit run app.py` opened the app with the PILOT banner. |
+| The ported P1 engine is unchanged | Known answer $17.89 and a full match to P1's committed output (`tests/test_corporate.py`) | Pass |
+| The ported P2 engine is unchanged | P2 known answer BIL 35% / IEF 5% / LQD 0% / VT 60%, PILOT, kept as a pinned fixture (`tests/test_portfolio.py`) | Pass |
+| Both components read one set of market inputs | `tests/test_market_inputs.py` | Pass |
+| The contract and P1's trigger rule behave as written | `tests/test_interface.py` | Pass |
+| Capstone baseline | $17.89 at 7.7% WACC; BIL 45% / IEF 5% / LQD 5% / VT 45% / ACI 0%; ALLOCATE (`tests/test_integration.py`) | Pass |
+| The AI guard rejects bad output | One negative test per check (`tests/test_ai_monitor.py`) | Pass |
+| P1 engine checks inside the capstone run | Balance sheet, cash tie, bridge, terminal share and others | 12 of 12 pass |
+| Every cross-component contract | `engine.check_interfaces()`, listed in the visible output | 11 of 11 PASS |
 
-Lesson: a reproducibility failure can come from the user's machine, not the code, so the README now names its own folder.
+[MAX DECIDES: paste the `pytest -q` pass count from your cold run here]
 
-## 7. AI-use register
+## 4. Cross-component test
 
-Tool: Claude (Anthropic), model Claude Opus 5.5, in the Claude app, 2026-11-23. Earlier labs also used AI as recorded in their own folders.
+**Contradiction between the components.** On return alone the optimizer wants ACI at 5% (BIL 55% / IEF 5% / LQD 5% / VT 30% / ACI 5%), because ACI's expected return is 18.91%. The corporate trigger rule says WATCH, so the cap is 0% and the chosen mix holds ACI at 0%. Test: `test_contradiction_corporate_verdict_binds_the_optimizer`.
 
-| Use | What the AI produced | My check | Disposition |
+**Failure of a shared input.** Before the repair, the two components disagreed on the same inputs. The evidence was committed before the fix (commit `1a11e7e`, [docs/evidence/interface-mismatch-before.md](evidence/interface-mismatch-before.md)). The repair is `market_inputs.py` (commit `7f08a7f`). If only one side picks up a new risk-free rate, the run now stops (`test_shared_input_failure_one_side_drifts`).
+
+**Mutation demos (each fails on purpose).** `python engine.py --mutation-demo` breaks one contract at a time on a copy of a good result. Each one is refused by an interface check:
+- old P2 risk-free rate on the corporate side
+- old P2 decision date
+- alpha passed in percent
+- cap opened without INITIATE
+- a stress mix above the cap
+- ERP added to the T-bill again
+
+## 5. Interface audit
+
+| Interface | Expected contract | Actual | Repair or qualification |
 |---|---|---|---|
-| Gap review of the branch | Flagged that the Lab 20 memo reported the Meridian training numbers (0/20/25/55, 6.51%) under my BIL/IEF/LQD/VT names | Compared Lab 20 output with Lab 15's own-universe table: the numbers matched the training case, not my data | **Accepted**; rebuilt the app on my own data |
-| Expected-return method | Proposed point-in-time yields instead of 59-month historical means | Historical means gave IEF −1.73% and VT 11–20% (my calculation), which are not credible forward estimates; yields are knowable on the decision date | **Accepted**; kept historical means as a stress case |
-| Engine and app code | engine.py, app.py | 12 tests against my lab known answers; ran the app myself | **Accepted after testing** |
-| Engine bug | First version defaulted to a 60-month window but the data have 59 returns, so it crashed | The engine raised an error; fixed to 59 | **Corrected** |
-| Test setup | pytest also ran my Week 13 robo-advisor test, which needs live data and failed | Saw `1 failed` on my laptop | **Corrected** with `pytest.ini` |
-| Fee convention | Suggested subtracting fees only from yield-based returns | Adjusted closes already include fees | **Accepted** |
-| Locked changed-input test | Explained form fields only; flagged that my first choice (5.00%) was already visible in the stress table | I changed to 4.50% and noted the revision | Prediction and diagnosis **written by me, AI off** |
-| Drafting | First drafts of README, this record, the memo and the three video scripts | I edited every claim and checked each number against the app output | **Qualified**: my edits are final |
+| Risk-free rate | One value for both sides | Differed before the repair (section 4) | `market_inputs.py`; interface check |
+| ERP base rate | ERP added to the bond it was measured over | P2 added it to the T-bill | Equity = DGS10 + beta x ERP on both sides |
+| As-of date | One date | P1 used 2026-10-16, P2 used 2026-10-05 | One date, 2026-10-16; stale versus submission (named limitation) |
+| Units | Decimals per year | Checked | Interface check refuses alpha in percent |
+| Entity and period | ACI, Q2 FY2026 | AI quotes must appear in the saved release | Guard: verbatim-quote check |
+| ACI weight | 0% unless INITIATE | Checked in every stress mix | Interface check |
+
+## 6. Stress and sensitivity
+
+The stress table, the allocation range (BIL 35-60%; IEF 0-5%; LQD 0-5%; VT 40-60%; ACI 0-0%) and the decision rule are in the visible output. The largest single-input move is 15 points (equity premium -1 pt, equity premium +1 pt, and historical average returns), below the 25-point stop condition.
+
+## 7. Failure budget (exactly three slots)
+
+| Priority | Failure mode | Evidence / uncertainty | Decision impact | Decisive test | Response / owner |
+|---:|---|---|---|---|---|
+| 1 | [MAX DECIDES] | [MAX DECIDES] | [MAX DECIDES] | [MAX DECIDES] | [MAX DECIDES] |
+| 2 | [MAX DECIDES] | [MAX DECIDES] | [MAX DECIDES] | [MAX DECIDES] | [MAX DECIDES] |
+| 3 | [MAX DECIDES] | [MAX DECIDES] | [MAX DECIDES] | [MAX DECIDES] | [MAX DECIDES] |
+
+## 8. AI component (load-bearing)
+
+- **Where:** `ai_monitor.py`, `extract_triggers()` (the live call) and `validate_extraction()` (the guard). The prompt is `prompts/aci_trigger_extraction.md`.
+- **What it does that code cannot:** it reads the earnings release (prose plus tables) and returns identical sales ex-fuel, net sales, adjusted EBITDA, margin, net debt ratio and guidance status, each with a verbatim quote.
+- **Route:** Purdue GenAI Studio API, model `gpt-oss:120b`, temperature 0, called 2026-12-09T18:39:45+00:00. The raw response is saved as `data/ai_response_aci_q2fy2026.json`. The app replays it through the same guard, so no key is needed.
+- **Guard checks:** null response; schema; each quote appears verbatim in the release; each value appears inside its own quote; sign, for change fields only; bounds; margin recomputed from EBITDA / net sales; guidance status from a fixed list. Any failure gives UNVERIFIED and holds ACI at 0%.
+- **Load-bearing:** trigger values reach the corporate rule only as guard-verified facts (interface check: "Trigger facts reached the corporate rule only through the AI guard"). A changed extraction changes the state (`test_flip_a_changed_extraction_changes_the_state`).
+- **Verified facts used** (Q2 FY2026):
+
+| Field | Value | Quote from the release |
+|---|---:|---|
+| Net sales and other revenue ($m) | 18,894.7 | "Net sales and other revenue decreased 0.1% to $18,894.7 million for the 12 weeks ended September 12, 2026" |
+| Identical sales ex-fuel | -0.8% | "Identical sales decreased 0.8%" |
+| Adjusted EBITDA ($m) | 784.0 | "Adjusted EBITDA of $784 million" |
+| Adjusted EBITDA margin | 4.1% | "Adjusted EBITDA was $784.0 million, or 4.1% of Net sales and other revenue" |
+| Net debt ratio | 2.42 | "Total Net debt ratio 2.42" |
+| Guidance status | withdrawn | "the Company is no longer providing a fiscal 2026 outlook" |
+
+## 9. Documented event: the guard repair
+
+1. **The guard rejected the first live response (run1).** The live call returned the facts above. The guard marked it UNVERIFIED with one failure: "Sign: net_sales_m is positive but its quote says decrease". ACI was held at 0%. The response was preserved unchanged as `data/ai_response_aci_q2fy2026_run1_rejected.json` (commit `1273b6e`).
+2. **I found the sign rule had fired on a dollar level.** The net_sales_m value, $18,894.7 million, and its quote both match line 22 of the release, and the income statement shows the same figure. The word "decreased" in the quote describes the 0.1% change, not the level. The rule failed any positive value whose quote contained "decrease" or "decline", whichever number the word referred to.
+3. **The rule was narrowed.** The sign check now applies only to change fields (identical sales ex-fuel), not to levels (net sales, adjusted EBITDA, margin, net debt ratio). Every other check is unchanged. A negative level is still caught by bounds. New tests: a level whose quote says "decreased" passes; positive identical sales with "decreased" fails; negative identical sales with "decreased" passes; the saved run1 response validates (commit `13b018c`).
+4. **The same response then passed.** No new live call was made and the saved response was not edited. Replaying it through the narrowed guard gives status REPLAY with the facts in section 8, and the corporate state WATCH (commit `825fed9`).
+
+## 10. My AI challenge log
+
+[MAX DECIDES: your AI challenge log: the case where you challenged or corrected the AI, in your own words]
+
+## 11. Locked Changed-Input Record
+
+| Field | Entry |
+|---|---|
+| Input changed | ACI market price, USD per share (`engine.py --aci-price`) |
+| Old value (units) | $13.09 per share, 2026-10-16 close |
+| New value (units) | [MAX DECIDES] |
+| Why this input (not already visible in the stress table) | [MAX DECIDES] |
+| My AI-off prediction: direction and size for value gap, alpha, ACI return, state, ACI weight, reserve mix | [MAX DECIDES] |
+| Expected decision effect | [MAX DECIDES] |
+| Prediction commit (committed alone, before the run) | [MAX DECIDES] |
+| Command run | `.\.venv\Scripts\python engine.py --aci-price NEW_PRICE` (output: `output/locked_run.md`) |
+| Run commit (output file only) | [MAX DECIDES] |
+| Actual result | [MAX DECIDES] |
+| Actual decision effect | [MAX DECIDES] |
+| Reconciliation and diagnosis (from the preserved output) | [MAX DECIDES] |
+
+## 12. AI-use register
+
+| Tool (as exposed) | Date | Task | Material output | Disposition and reason | Independent check |
+|---|---|---|---|---|---|
+| Claude (Anthropic, Claude Opus 5.5) in Claude Code, VS Code | 2026-12-03 | Read brief and repos; plan, gap map | Branch plan, integration design | [MAX DECIDES] | Brief, checklist, syllabus (due date) |
+| Claude (Anthropic, Claude Opus 5.5) | 2026-12-09 | Port P1/P2 engines; shared inputs; contract; engine; tests | `corporate.py`, `portfolio.py`, `market_inputs.py`, `interface.py`, `engine.py`, tests | [MAX DECIDES] | Known answers $17.89 and P2 35/5/0/60; interface checks |
+| Claude (Anthropic, Claude Opus 5.5) | 2026-12-09 | AI component code and guard | `ai_monitor.py`, prompt, guard tests | [MAX DECIDES] | One negative test per guard check |
+| Purdue GenAI Studio, `gpt-oss:120b` | 2026-12-09T18:39:45+00:00 | Extract trigger facts from the Q2 FY2026 release | Six values with quotes (section 8) | [MAX DECIDES] | Code guard; my check of net sales against the release (section 9) |
+| Claude (Anthropic, Claude Opus 5.5) | 2026-12-10 | Narrow the guard sign rule (as I specified) | `ai_monitor.py` change and four tests | [MAX DECIDES] | Saved run1 replays and passes; other checks unchanged |
+| Claude (Anthropic, Claude Opus 5.5) | 2026-12-10 | First drafts of the memo, this record, the launch post and the manifest | Drafts with [MAX DECIDES] placeholders | [MAX DECIDES] | Every number traced to the visible output |
+
+Reused work from Project 1 and Project 2 is listed file by file in [reuse-ledger.md](reuse-ledger.md).
+
+## 13. Cold run
+
+[MAX DECIDES: date, machine, folder, elapsed time, first failure and fix, visible output reached; video link]
+
+## 14. Limitations
+
+- Stale market inputs (frozen as known on 2026-10-16).
+- One release: P1's INITIATE rule needs two consecutive quarters and a quantified turnaround plan, so this source cannot reach INITIATE.
+- ACI risk comes from a single-index model with an assumed 25% idiosyncratic volatility. ACI's worst 12-month loss counts only the beta x VT part.
+- The 5-point grid makes ACI's effective maximum 5%, below the 8% issuer limit.
+- The margin check tolerance is 0.05 pt, because the release rounds the margin to 0.1 pt.

@@ -32,17 +32,17 @@ New capstone files (not reused): `market_inputs.py`, `interface.py`, `engine.py`
 
 ## P2 carry-over, to be replaced
 
-These files are still Project 2's and must not be submitted as capstone work until replaced:
+These files were Project 2's (preserved at `p2-final`). Status at the docs draft:
 
 | File | Status |
 |---|---|
-| `docs/decision-memo.md` | P2 carry-over, to be replaced |
-| `docs/validation-and-ai-use.md` | P2 carry-over, to be replaced |
-| `docs/submission-manifest.md` | P2 carry-over, to be replaced |
-| `docs/transcript-video-1.txt` | P2 carry-over, to be replaced |
-| `docs/transcript-video-2.txt` | P2 carry-over, to be replaced |
-| `docs/transcript-video-3.txt` | P2 carry-over, to be replaced |
-| `output/changed-input.md` | P2 carry-over, to be replaced |
+| `docs/decision-memo.md` | Replaced: capstone draft with [MAX DECIDES] placeholders |
+| `docs/validation-and-ai-use.md` | Replaced: capstone draft with [MAX DECIDES] placeholders |
+| `docs/submission-manifest.md` | Replaced: capstone 14-row draft, video rows placeholders |
+| `docs/transcript-video-1.txt` | Replaced with a placeholder |
+| `docs/transcript-video-2.txt` | Replaced with a placeholder |
+| `docs/transcript-video-3.txt` | Replaced with a placeholder |
+| `output/changed-input.md` | Replaced with a placeholder pointing to `output/locked_run.md` |
 | `README.md`, `app.py` | Replaced in checkpoint F (capstone README; display-only app that renders engine.report()) |
 
 Not reused: P1 `comps.py`, `app.ipynb`, `tools/`, P1 docs and PDFs (they stay at `p1-final`).
