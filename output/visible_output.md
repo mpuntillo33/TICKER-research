@@ -29,10 +29,24 @@
 
 ## AI component and corporate state
 
-- AI status: UNVERIFIED (guard failed or no response; ACI held at 0%): Source text missing: aci_q2fy2026_release.txt
+- AI status: REPLAY: replay of the saved live response, Purdue GenAI Studio model `gpt-oss:120b`, called 2026-12-09T18:39:45+00:00; guard passed.
 - Source: `data/aci_q2fy2026_release.txt` (ACI Q2 FY2026 earnings release, 8-K, 2026-10-13); prompt: `prompts/aci_trigger_extraction.md`; saved response: `data/ai_response_aci_q2fy2026.json`.
-- Corporate state (P1 trigger rule): **UNVERIFIED**
-  - No verified trigger facts; ACI is held at 0% (fail closed).
+
+Verified facts (second quarter of fiscal 2026), each with its verbatim quote from the release:
+
+| Field | Value | Quote |
+|---|---:|---|
+| Net sales and other revenue ($m) | 18,894.7 | "Net sales and other revenue decreased 0.1% to $18,894.7 million for the 12 weeks ended September 12, 2026" |
+| Identical sales ex-fuel | -0.8% | "Identical sales decreased 0.8%" |
+| Adjusted EBITDA ($m) | 784.0 | "Adjusted EBITDA of $784 million" |
+| Adjusted EBITDA margin | 4.1% | "Adjusted EBITDA was $784.0 million, or 4.1% of Net sales and other revenue" |
+| Net debt ratio | 2.42 | "Total Net debt ratio 2.42" |
+| Guidance status | withdrawn | "the Company is no longer providing a fiscal 2026 outlook" |
+
+- Turnaround plan quantifies cost savings: no (analyst fact, not extracted: the plan is due by the Q4 FY2026 call).
+- Corporate state (P1 trigger rule): **WATCH**
+  - Not 2 consecutive quarters with identical sales >= 0% and margin >= 4.3%
+  - Turnaround plan does not quantify cost savings
 
 ## Interface: what crosses from ACI to the reserve portfolio
 
@@ -40,7 +54,7 @@
 - ACI expected return = DGS10 5.10% + 1.78 x ERP 4.14% + alpha 6.45% = **18.91%**.
 - ACI risk = beta x VT + idiosyncratic 25% (analyst assumption) = volatility 36.48%.
 - ACI weight cap: **0%** (8% issuer limit only if state is INITIATE; the 5-point grid makes the effective maximum 5%).
-- **Contradiction caught:** without the corporate gate the optimizer would hold ACI at 5% (BIL 55% / IEF 5% / LQD 5% / VT 30% / ACI 5%); the corporate state is UNVERIFIED, so ACI is held at 0%.
+- **Contradiction caught:** without the corporate gate the optimizer would hold ACI at 5% (BIL 55% / IEF 5% / LQD 5% / VT 30% / ACI 5%); the corporate state is WATCH, so ACI is held at 0%.
 
 ## Investment component: reserve portfolio (Project 2 engine)
 
@@ -95,4 +109,4 @@ Allocation range (min to max across feasible stress cases): BIL 35-60%; IEF 0-5%
 
 - Reserve portfolio decision rule: **ALLOCATE**
   - No stop condition fired.
-- ACI corporate state: **UNVERIFIED**; ACI weight 0%.
+- ACI corporate state: **WATCH**; ACI weight 0%.
