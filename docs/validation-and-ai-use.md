@@ -1,6 +1,6 @@
 # Validation and AI-Use Record: Integrated ACI + Reserve Portfolio System
 
-**AI use:** I used Claude (Anthropic, Claude Opus 5.5) to help write the code, tests and first drafts of this record, and Purdue GenAI Studio (model `gpt-oss:120b`) inside the system to read ACI's Q2 FY2026 earnings release. The analysis and the decision are mine (Max Puntillo).
+**AI use:** I used Claude (Anthropic, Claude Opus 5.5) to help write the code, tests and first drafts of this record, and Purdue GenAI Studio (model `gpt-oss:120b`) inside the system to read ACI's Q2 FY2026 earnings release. I also used a Claude chat (Claude Sonnet 5.5) to review the plan, check the form of my Locked record and drafts, and help with commands. The analysis and the decision are mine (Max Puntillo).
 **Education only, not investment advice.**
 
 Numbers are frozen at tag `capstone-rc1` and trace to [output/visible_output.md](../output/visible_output.md) unless marked otherwise.
@@ -44,7 +44,7 @@ All market inputs are in one file, `data/market_as_known.csv`, read by `market_i
 | P1 engine checks inside the capstone run | Balance sheet, cash tie, bridge, terminal share and others | 12 of 12 pass |
 | Every cross-component contract | `engine.check_interfaces()`, listed in the visible output | 11 of 11 PASS |
 
-[MAX DECIDES: paste the `pytest -q` pass count from your cold run here]
+`pytest -q`: **85 passed** (run on 2026-12-10 against the code at `capstone-rc1`; the cold-run log is in section 13).
 
 ## 4. Cross-component test
 
@@ -70,6 +70,22 @@ All market inputs are in one file, `data/market_as_known.csv`, read by `market_i
 | Units | Decimals per year | Checked | Interface check refuses alpha in percent |
 | Entity and period | ACI, Q2 FY2026 | AI quotes must appear in the saved release | Guard: verbatim-quote check |
 | ACI weight | 0% unless INITIATE | Checked in every stress mix | Interface check |
+
+**Interface checks as run** (one row per PASS line in [output/visible_output.md](../output/visible_output.md), "Interface checks"; the same 11 lines appear in [output/locked_run.md](../output/locked_run.md)):
+
+| # | Check (`engine.check_interfaces()`) | Result |
+|---:|---|---|
+| 1 | Same risk-free rate on both sides (DGS10) | PASS |
+| 2 | Same ERP on both sides | PASS |
+| 3 | Same as-of date on both sides | PASS |
+| 4 | Same equity convention (DGS10 + beta x ERP) | PASS |
+| 5 | ACI return in decimals per year, within -50%..+100% | PASS |
+| 6 | ACI return = risk-free + beta x ERP + alpha (contract) | PASS |
+| 7 | ACI cost of equity matches corporate.py | PASS |
+| 8 | ACI cap is 0 unless state is INITIATE, never above 8% | PASS |
+| 9 | Every mix holds ACI at or below its cap and sums to 100% | PASS |
+| 10 | Corporate checks all pass (P1 engine) | PASS |
+| 11 | Trigger facts reached the corporate rule only through the AI guard | PASS |
 
 ## 6. Stress and sensitivity
 
@@ -114,20 +130,54 @@ The stress table, the allocation range (BIL 35-60%; IEF 0-5%; LQD 0-5%; VT 40-60
 
 ## 11. Locked Changed-Input Record
 
-| Field | Entry |
+My record, written and committed by me: [locked-changed-input-record.md](locked-changed-input-record.md). Commits: prediction `26979b2` (committed alone, before the run); run `831bd4a` (output file only, [output/locked_run.md](../output/locked_run.md)); result and diagnosis `105c9ea`. The entries below are copied verbatim from that file.
+
+| Field | Entry (verbatim from my record) |
 |---|---|
-| Input changed | ACI market price, USD per share (`engine.py --aci-price`) |
-| Old value (units) | $13.09 per share, 2026-10-16 close |
-| New value (units) | [MAX DECIDES] |
+| Input changed | ACI price, from $13.09 to $14.09 per share (up $1.00, about 7.6%). |
+| Old value (units) | $13.09 |
+| New value (units) | $14.09 per share |
 | Why this input (not already visible in the stress table) | [MAX DECIDES] |
-| My AI-off prediction: direction and size for value gap, alpha, ACI return, state, ACI weight, reserve mix | [MAX DECIDES] |
-| Expected decision effect | [MAX DECIDES] |
-| Prediction commit (committed alone, before the run) | [MAX DECIDES] |
-| Command run | `.\.venv\Scripts\python engine.py --aci-price NEW_PRICE` (output: `output/locked_run.md`) |
-| Run commit (output file only) | [MAX DECIDES] |
-| Actual result | [MAX DECIDES] |
-| Actual decision effect | [MAX DECIDES] |
-| Reconciliation and diagnosis (from the preserved output) | [MAX DECIDES] |
+| My AI-off prediction | - ACI value:The value goes up because the P1 intrinsic value per share has risen, which reflects the intrinsic value rising.<br>- State: INITIATE because the intrinsic value has gone up enough to justify the allocation of more investment into ACI stock.<br>- ACI weight (baseline 0%): 5% because the intrinsic value has risen enough to justify some allocation of capital<br>- Reserve mix (baseline 45/5/5/45): BIL 45% / IEF 0% / LQD 5% / VT 45% / ACI 5% because there is enough of an intrinsic value increase in the P1 price of ACI to justify a whole 5% allocation, because the system moves weights in 5 point steps. |
+| Expected decision effect | ALLOCATE with ACI at 5% |
+| Command run | `.\.venv\Scripts\python engine.py --aci-price 14.09` |
+| Actual result | See the result table below |
+| Actual decision effect | See the decision effect below |
+| Reconciliation and diagnosis | See the diagnosis below |
+
+**Actual result** (verbatim):
+
+| Call | Predicted | Observed | Match? |
+|---|---|---|---|
+|ACI value (P1 intrinsic value per share)| Up |$17.89, unchanged| no |
+| State | INITIATE | WATCH | no |
+| ACI weight | 5% | 0% | no |
+| Reserve mix | BIL 45 / IEF 0 / LQD 5 / VT 45 / ACI 5 | BIL 45 / IEF 5 / LQD 5 / VT 45 / ACI 0 (same as baseline) | no |
+| Action named | ALLOCATE with ACI at 5% | ALLOCATE with ACI at 0% | Partly: ALLOCATE matched, ACI weight did not. |
+
+**Actual decision effect** (verbatim):
+
+**Decision effect:** ACTION HOLDS 
+**One number that supports it:** Intrinsic value of $17.89 remained unchanged.
+**One reversal condition:** If there are 2 consecutive quarters with identical sales ≥ 0% and margin ≥ 4.3%, the state changes from WATCH to INITIATE, the ACI weight goes from 0% to 5%, and the action changes to ALLOCATE with ACI at 5%.
+
+**Diagnosis** (verbatim):
+
+**Calls that missed:** ACI value, state, ACI weight, reserve mix, and the ACI-weight part of the action (ALLOCATE itself matched).
+
+**Rows of the output that moved:** levered beta, cost of equity, WACC (built), value-gap alpha, ACI expected return, ACI volatility, and the unconstrained optimizer mix (output/locked_run.md vs output/visible_output.md).
+
+**Rows of the output that did not move:** DCF value per share ($17.89), ACI corporate state (WATCH), ACI weight cap and weight (0%), reserve mix (45/5/5/45/0), rule output (ALLOCATE).
+
+**First broken assumption:** I assumed intrinsic value would increase as the stock price increased, but the output shows that it remained unchanged .
+
+**What I believed that turned out wrong:** I believed intrinsic value would increase but it remained unchanged.
+
+**What I would check or change as a result:** I would assume the intrinsic value would not change based on stock price and would instead expect the implied return to change.
+
+I did not change the prediction above.
+
+The only change to the Prediction section after commit 26979b2 was deleting the template instruction text from the ACI value label; the prediction wording is unchanged (`git diff 26979b2 105c9ea`).
 
 ## 12. AI-use register
 
@@ -139,6 +189,7 @@ The stress table, the allocation range (BIL 35-60%; IEF 0-5%; LQD 0-5%; VT 40-60
 | Purdue GenAI Studio, `gpt-oss:120b` | 2026-12-09T18:39:45+00:00 | Extract trigger facts from the Q2 FY2026 release | Six values with quotes (section 8) | [MAX DECIDES] | Code guard; my check of net sales against the release (section 9) |
 | Claude (Anthropic, Claude Opus 5.5) | 2026-12-10 | Narrow the guard sign rule (as I specified) | `ai_monitor.py` change and four tests | [MAX DECIDES] | Saved run1 replays and passes; other checks unchanged |
 | Claude (Anthropic, Claude Opus 5.5) | 2026-12-10 | First drafts of the memo, this record, the launch post and the manifest | Drafts with [MAX DECIDES] placeholders | [MAX DECIDES] | Every number traced to the visible output |
+| Claude (Anthropic, Claude Sonnet 5.5) in the Claude chat | 2026-12-03 to 2026-12-10 | Plan review, checklist, form-only checks of my Locked record, commands and draft review | Review comments and commands | [MAX DECIDES] | [MAX DECIDES] |
 
 Reused work from Project 1 and Project 2 is listed file by file in [reuse-ledger.md](reuse-ledger.md).
 
@@ -153,3 +204,39 @@ Reused work from Project 1 and Project 2 is listed file by file in [reuse-ledger
 - ACI risk comes from a single-index model with an assumed 25% idiosyncratic volatility. ACI's worst 12-month loss counts only the beta x VT part.
 - The 5-point grid makes ACI's effective maximum 5%, below the 8% issuer limit.
 - The margin check tolerance is 0.05 pt, because the release rounds the margin to 0.1 pt.
+
+## 15. Evidence graph: memo claims to output and checks
+
+| Memo claim | Supporting output line or file | Check that confirmed it |
+|---|---|---|
+| Reserve rule output is ALLOCATE; no stop condition fired | VO "Rule outputs": "Reserve portfolio decision rule: **ALLOCATE**", "No stop condition fired." | `tests/test_integration.py::test_end_to_end_capstone_baseline` |
+| Mix BIL 45 / IEF 5 / LQD 5 / VT 45 / ACI 0; 6.52% return, 7.44% volatility, -10.7% worst 12 months | VO portfolio table, "Constrained lowest-risk mix" row | `test_end_to_end_capstone_baseline` pins the weights; interface check 9. The return, volatility and worst-12-month figures are output only (no separate test) |
+| Range BIL 35-60%; IEF 0-5%; LQD 0-5%; VT 40-60%; ACI 0-0% | VO "Allocation range" line and stress table | Interface check 9 (every stress mix holds ACI at or below its cap and sums to 100%) |
+| ACI corporate state is WATCH | VO "Corporate state (P1 trigger rule): **WATCH**" and its two reasons | `tests/test_interface.py::test_trigger_known_answer_p1_q2_facts_is_watch` |
+| Trigger facts: identical sales -0.8%, margin 4.1%, net debt ratio 2.42, guidance withdrawn | VO "Verified facts" table with quotes | AI guard (`validate_extraction()`), interface check 11; my check of net sales against the release (section 9) |
+| DCF value $17.89 (low $7.92, high $24.74) against $13.09 | VO corporate table | `tests/test_corporate.py::test_known_answer_p1_base_value_17_89`; 12 of 12 P1 engine checks |
+| Alpha 6.45%; ACI expected return 18.91%; volatility 36.48% | VO "Interface" section | Interface checks 5-7; `tests/test_interface.py::test_aci_risk_single_index_model` |
+| Without the gate the optimizer holds ACI at 5% (55/5/5/30/5); with WATCH it is 0% | VO "Contradiction caught" line | `tests/test_integration.py::test_contradiction_corporate_verdict_binds_the_optimizer`; interface check 8 |
+| Re-baselined from P2: 35/5/0/60 PILOT became 45/5/5/45/0 ALLOCATE | VO "Re-baselined from Project 2" note | `tests/test_portfolio.py::test_known_answer_p2_base_mix_35_5_0_60` (pinned old result) |
+| One risk-free rate, ERP and as-of date for both components | VO "As-of dates"; interface checks 1-4 | `tests/test_market_inputs.py`; `tests/test_integration.py::test_shared_input_failure_one_side_drifts` |
+| A +$1.00 price change moved alpha from 6.45% to 4.89% but did not change the state or the mix | [output/locked_run.md](../output/locked_run.md) "Interface" and "Rule outputs" | Locked record (section 11); `tests/test_integration.py::test_aci_price_flag_writes_locked_file_only` |
+| The guard rejected a correct extraction; the rule was narrowed; the saved response then passed unedited | `data/ai_response_aci_q2fy2026_run1_rejected.json`; VO "AI status: REPLAY ... guard passed" | `tests/test_ai_monitor.py::test_saved_run1_response_now_validates`; commits `1273b6e`, `13b018c`, `825fed9` (section 9) |
+
+VO = [output/visible_output.md](../output/visible_output.md).
+
+## 16. Recommendations, conditions, reversal triggers and committee ask
+
+Copied from [decision-memo.md](decision-memo.md).
+
+| Recommendation | Condition | Reversal trigger | Committee ask |
+|---|---|---|---|
+| Part (a): Keep ACI on WATCH and hold it at 0% of the reserve. Allocate the rest as the rule outputs: BIL 45 / IEF 5 / LQD 5 / VT 45. The valuation gap ($17.89 vs $13.09) and the optimizer both favor ACI, but the Project 1 trigger rules say not yet, and the integration lets that verdict win. | Do not approve any ACI weight until the INITIATE conditions above are met (memo, committee ask) | Move to INITIATE (ACI weight can rise above 0%, up to the 5% grid maximum): if there are 2 consecutive quarters with identical sales ex-fuel >= 0% and adjusted EBITDA margin >= 4.3%, and the turnaround plan quantifies its cost savings, and the price is at or below $15.<br><br>Move to DO NOT INITIATE: if a quarter breaches the do-not-initiate thresholds: identical sales ex-fuel below -1.0%, adjusted EBITDA margin below 4.0%, or net debt ratio above 2.75. Today's values are -0.8% identical sales, 4.1% margin and a 2.42 net debt ratio. | Approve the 45/5/5/45/0 mix with ACI at 0%, and approve the system for quarterly re-runs. Do not approve any ACI weight until the INITIATE conditions above are met. |
+| Part (b): I approve the system for use on this reserve, with conditions. Two things in the evidence support that. First, the integration caught a contradiction I would have missed: the optimizer wanted 5% in ACI, and the Project 1 trigger state (WATCH) correctly held it at 0%. My own AI-off prediction in the Locked record expected INITIATE and a 5% weight, and the system showed that was wrong. A +$1.00 price change moved alpha from 6.45% to 4.89% but did not change the state or the mix. Second, the guard rejected a correct AI extraction for the wrong reason, I found and fixed the rule, and the saved response then passed unedited. | approval holds only while the market inputs are refreshed (they are frozen as of 2026-10-16) and while the trigger facts come from a guard-verified release. If either lapses, the system must return UNVERIFIED and hold ACI at 0%. | If either lapses, the system must return UNVERIFIED and hold ACI at 0% (memo, part (b) conditions) | Approve the 45/5/5/45/0 mix with ACI at 0%, and approve the system for quarterly re-runs. Do not approve any ACI weight until the INITIATE conditions above are met. |
+
+## 17. Integrity checkpoint disposition
+
+Options: **GO** / **GO WITH NAMED LIMITATION** / **NO-GO**
+
+Disposition: [MAX DECIDES]
+
+Reason: [MAX DECIDES]
