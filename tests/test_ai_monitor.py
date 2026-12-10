@@ -84,6 +84,33 @@ def test_sign_flip():
     assert _failures(x) == ["Sign: identical_sales_ex_fuel_pct is positive but its quote says decrease"]
 
 
+def test_level_whose_quote_says_decreased_passes():
+    """Levels are not sign-checked: 'decreased 0.1% to $19,000.0 million' describes the change, not the level."""
+    src = SYNTHETIC_SOURCE + "Net sales and other revenue decreased 0.1% to $19,000.0 million for the quarter.\n"
+    x = _ex(net_sales_m={"value": 19000.0, "quote": "Net sales and other revenue decreased 0.1% to $19,000.0 million"})
+    assert A.validate_extraction(x, src)[1] == []
+
+
+def test_positive_identical_sales_with_decreased_fails():
+    x = _ex(identical_sales_ex_fuel_pct={"value": 0.8, "quote": "Identical sales excluding fuel decreased 0.8%."})
+    assert _failures(x) == ["Sign: identical_sales_ex_fuel_pct is positive but its quote says decrease"]
+
+
+def test_negative_identical_sales_with_decreased_passes():
+    x = _ex(identical_sales_ex_fuel_pct={"value": -0.8, "quote": "Identical sales excluding fuel decreased 0.8%."})
+    assert A.validate_extraction(x, SYNTHETIC_SOURCE)[1] == []
+
+
+def test_saved_run1_response_now_validates():
+    """Real data: the first live response (rejected by the old, cruder sign rule) replayed against the real release."""
+    run1 = A.ROOT / "data" / "ai_response_aci_q2fy2026_run1_rejected.json"
+    r = A.run("replay", run1, A.SOURCE)
+    assert r.status == "REPLAY", r.failures
+    f = r.facts[0]
+    assert (f["net_sales_m"], f["identical_sales_ex_fuel_pct"], f["adj_ebitda_m"], f["adj_ebitda_margin_pct"],
+            f["net_debt_ratio"], f["guidance_status"]) == (18894.7, -0.8, 784.0, 4.1, 2.42, "withdrawn")
+
+
 def test_out_of_bounds_value():
     src = SYNTHETIC_SOURCE + "The Company's net debt ratio was 24.2 under the old definition.\n"
     x = _ex(net_debt_ratio={"value": 24.2, "quote": "The Company's net debt ratio was 24.2"})

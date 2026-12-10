@@ -45,6 +45,9 @@ BOUNDS = {"net_sales_m": (5_000, 40_000), "identical_sales_ex_fuel_pct": (-20, 2
           "adj_ebitda_margin_pct": (0, 15), "net_debt_ratio": (0, 10)}
 MARGIN_TOL_PTS = 0.05    # the release rounds the margin to 0.1 pt
 NEGATIVE_WORDS = ("decrease", "decline", "down", "negative")
+# Sign check applies only to changes/growth rates. Levels (sales, EBITDA, margin, leverage) are often quoted
+# next to "decreased" describing their change (run 1: "decreased 0.1% to $18,894.7 million"); bounds keep them >= 0.
+CHANGE_FIELDS = ("identical_sales_ex_fuel_pct",)
 
 
 class VerifiedFacts(dict):
@@ -124,9 +127,9 @@ def validate_extraction(extraction, source_text: str):
         v, q = extraction[k]["value"], norm(extraction[k]["quote"])
         if not _number_in_quote(v, q):
             failures.append(f"Value not in its quote: {k} = {v}")
-        elif v < 0 and not _shown_negative(v, q):
+        elif k in CHANGE_FIELDS and v < 0 and not _shown_negative(v, q):
             failures.append(f"Sign: {k} is negative but its quote shows no decrease")
-        elif v > 0 and any(w in q.lower() for w in ("decrease", "decline")):
+        elif k in CHANGE_FIELDS and v > 0 and any(w in q.lower() for w in ("decrease", "decline")):
             failures.append(f"Sign: {k} is positive but its quote says decrease")
         lo, hi = BOUNDS[k]
         if not lo <= v <= hi:
