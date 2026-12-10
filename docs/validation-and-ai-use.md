@@ -22,6 +22,12 @@ All market inputs are in one file, `data/market_as_known.csv`, read by `market_i
 
 **Named limitation: stale inputs.** Market inputs are frozen at 2026-10-16 and were not refreshed for the submission date (2026-12-10).
 
+**Revisions.** Every market value is stored with its observation date and the date it was known (`data/market_as_known.csv`). `market_inputs.py` refuses any value not yet observed and known by the as-of date. Baa is the ALFRED vintage known on 2026-10-05. Later revisions to any series are not applied; that is part of the stale-inputs limitation.
+
+**Licensing.** SEC EDGAR filings (the 10-K, 10-Q and the Q2 FY2026 release, 8-K Ex. 99.1) are public filings. FRED/ALFRED series are cited by series ID and used under FRED's terms. The Damodaran ERP comes from his public data page and is cited. Yahoo Finance prices are used for coursework only. The release text sent to Purdue GenAI Studio is a public SEC filing. [MAX DECIDES: confirm this use against Purdue GenAI Studio's terms]
+
+**Privacy.** The live call sends only the model name, temperature 0 and the prompt with the public release text (`ai_monitor.py`, `extract_triggers()`); the only headers are the authorization key and the content type. No personal data is sent to the model. The key is read from the gitignored `.env` and is never printed, logged or committed.
+
 ## 2. Conventions (one definition each)
 
 - Risk-free rate = DGS10. The ERP is measured over the same bond.
@@ -195,15 +201,22 @@ Reused work from Project 1 and Project 2 is listed file by file in [reuse-ledger
 
 ## 13. Cold run
 
+Highest-risk claim this cold run targets: [MAX DECIDES]
+
 [MAX DECIDES: date, machine, folder, elapsed time, first failure and fix, visible output reached; video link]
 
 ## 14. Limitations
 
-- Stale market inputs (frozen as known on 2026-10-16).
-- One release: P1's INITIATE rule needs two consecutive quarters and a quantified turnaround plan, so this source cannot reach INITIATE.
-- ACI risk comes from a single-index model with an assumed 25% idiosyncratic volatility. ACI's worst 12-month loss counts only the beta x VT part.
-- The 5-point grid makes ACI's effective maximum 5%, below the 8% issuer limit.
-- The margin check tolerance is 0.05 pt, because the release rounds the margin to 0.1 pt.
+Each limitation points to the memo condition or reversal trigger it drives.
+
+| Limitation | Drives (decision memo) |
+|---|---|
+| Stale market inputs (frozen as known on 2026-10-16). | Part (b) condition: approval holds only while the market inputs are refreshed. |
+| One release: P1's INITIATE rule needs two consecutive quarters and a quantified turnaround plan, so this source cannot reach INITIATE. | INITIATE reversal trigger (two consecutive quarters, quantified savings); part (b) condition: trigger facts from a guard-verified release. |
+| The turnaround-plan flag is an analyst fact (`turnaround_plan_quantified=False`), not extracted. | INITIATE reversal trigger: the turnaround plan quantifies its cost savings. |
+| ACI risk comes from a single-index model with an assumed 25% idiosyncratic volatility. ACI's worst 12-month loss counts only the beta x VT part. | Binds only once the INITIATE trigger opens ACI's cap; listed under "What the system cannot establish". |
+| The 5-point grid makes ACI's effective maximum 5%, below the 8% issuer limit. | INITIATE reversal trigger: "up to the 5% grid maximum". |
+| The margin check tolerance is 0.05 pt, because the release rounds the margin to 0.1 pt. | Part (b) condition: if the guard fails, the system returns UNVERIFIED and holds ACI at 0%. |
 
 ## 15. Evidence graph: memo claims to output and checks
 

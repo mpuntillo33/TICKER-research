@@ -5,6 +5,15 @@
 
 To: Investment committee, $100 million reserve · From: Max Puntillo, lead analyst · Market inputs as known on **2026-10-16** (stale; see limitations) · Numbers frozen at tag `capstone-rc1`; every figure traces to [output/visible_output.md](../output/visible_output.md) or, for the changed-price run, [output/locked_run.md](../output/locked_run.md)
 
+## Decision frame
+
+- **User:** the investment committee of a $100 million reserve (Project 2 mandate), which also holds a watch-list view on Albertsons Companies (ACI, Project 1).
+- **Action:** set the reserve mix across BIL, IEF, LQD, VT and ACI, and decide whether ACI may enter it; and approve, revise, defer or reject this system for decision use.
+- **Horizon:** the mandate's rolling five-year periods; ACI's value gap is assumed to close evenly over the same five years.
+- **Constraints (mandate, `portfolio.py` `MANDATE`):** return objective CPI + 4% net of costs over rolling five-year periods; reserve-eligible sleeves (BIL, IEF) at or above the 3% reserve minimum; at least 90% liquid within 5 days; no more volatile than the 40/60 LQD/VT benchmark; 8% single-issuer limit (applies to ACI only); long-only, 5-point grid.
+- **Benchmarks the result is compared against:** the 40/60 LQD/VT benchmark (7.74% / 12.33% / -20.6%; fails the reserve-eligible rule), equal weight (5.96% / 7.55% / -14.5%; fails the return objective), and the old Project 2 mix (BIL 35% / IEF 5% / LQD 0% / VT 60%, PILOT), all in [output/visible_output.md](../output/visible_output.md).
+- **Edition A/B boundary:** Editions A and B are not submitted for the capstone (course ruling 2026-11-10). This memo and its evidence are the capstone record.
+
 ## Recommendation
 
 **Part (a), the action:** Keep ACI on WATCH and hold it at 0% of the reserve. Allocate the rest as the rule outputs: BIL 45 / IEF 5 / LQD 5 / VT 45. The valuation gap ($17.89 vs $13.09) and the optimizer both favor ACI, but the Project 1 trigger rules say not yet, and the integration lets that verdict win.
