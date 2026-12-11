@@ -1,6 +1,6 @@
 # Capstone: Integrated Financial Analysis System (ACI + reserve portfolio)
 
-**AI use:** Built with Claude (Anthropic, Claude Opus 5.5), which helped write the code, tests and first drafts of the docs. Inside the system, Purdue GenAI Studio (`gpt-oss:120b`) reads ACI's Q2 FY2026 earnings release and returns the trigger facts; a code guard checks every value before it is used. I also used a Claude chat (Claude Sonnet 5.5) to review the plan, check the form of my Locked record and drafts, and help with commands. The analysis and the decision are mine (Max Puntillo). The full record is in [docs/validation-and-ai-use.md](docs/validation-and-ai-use.md).
+**AI use:** Built with Claude (Anthropic, Claude Opus 5.5), which helped write the code, tests and first drafts of the docs. Inside the system, Purdue GenAI Studio (`gpt-oss:120b`) reads ACI's Q2 FY2026 earnings release and returns the trigger facts; a code guard checks every value before it is used. I also used a Claude chat (Claude Sonnet 5.5 and Claude Opus 5.5) to review the plan, check the form of my Locked record and drafts, and help with commands. The analysis and the decision are mine (Max Puntillo). The full record is in [docs/validation-and-ai-use.md](docs/validation-and-ai-use.md).
 **Education only, not investment advice.**
 
 ## The decision

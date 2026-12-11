@@ -1,6 +1,6 @@
 # Capstone submission manifest
 
-**AI use:** I used Claude (Anthropic, Claude Opus 5.5) to help write the code, tests and drafts, and Purdue GenAI Studio (model `gpt-oss:120b`) inside the system to read ACI's Q2 FY2026 earnings release. I also used a Claude chat (Claude Sonnet 5.5) to review the plan, check the form of my Locked record and drafts, and help with commands. The analysis and the decision are mine (Max Puntillo).
+**AI use:** I used Claude (Anthropic, Claude Opus 5.5) to help write the code, tests and drafts, and Purdue GenAI Studio (model `gpt-oss:120b`) inside the system to read ACI's Q2 FY2026 earnings release. I also used a Claude chat (Claude Sonnet 5.5 and Claude Opus 5.5) to review the plan, check the form of my Locked record and drafts, and help with commands. The analysis and the decision are mine (Max Puntillo).
 **Education only, not investment advice.**
 
 Max Puntillo · FIN 43900 · Capstone: Integrated Financial Analysis System

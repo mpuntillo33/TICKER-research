@@ -1,6 +1,6 @@
 # My stock model and my portfolio model disagreed, and the AI almost got blamed
 
-**AI use:** I used Claude (Anthropic, Claude Opus 5.5) to help write the code and the first draft of this post, and Purdue GenAI Studio (model `gpt-oss:120b`) inside the system to read a company's earnings release. I also used a Claude chat (Claude Sonnet 5.5) to review the plan, check the form of my Locked record and drafts, and help with commands. The analysis and the decision are mine (Max Puntillo).
+**AI use:** I used Claude (Anthropic, Claude Opus 5.5) to help write the code and the first draft of this post, and Purdue GenAI Studio (model `gpt-oss:120b`) inside the system to read a company's earnings release. I also used a Claude chat (Claude Sonnet 5.5 and Claude Opus 5.5) to review the plan, check the form of my Locked record and drafts, and help with commands. The analysis and the decision are mine (Max Puntillo).
 **Education only, not investment advice.**
 
 *Draft for Substack. Capstone, FIN 43900 (AI Finance), Purdue.*
@@ -41,8 +41,8 @@ The lesson I'm taking from this capstone: validating AI also means validating th
 
 ## What I'm recommending
 
-[MAX DECIDES: one or two sentences on the action and on whether the committee should approve, revise, defer or reject the system]
+I recommend holding ACI at 0% while it stays on WATCH and allocating the reserve BIL 45 / IEF 5 / LQD 5 / VT 45. I also recommend approving the system for this reserve, with the condition that approval takes effect only once the market inputs are refreshed to the decision date.
 
 The biggest limit is time. Every market input is frozen as of October 16, 2026, so before any real money moved, all of it would need refreshing.
 
-*Code, tests and the full validation record: [MAX DECIDES: repository link].*
+*Code, tests and the full validation record: https://github.com/mpuntillo33/TICKER-research/tree/capstone-final.*

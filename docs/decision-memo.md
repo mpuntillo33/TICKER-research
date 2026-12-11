@@ -1,6 +1,6 @@
 # Decision Memo: Integrated ACI + Reserve Portfolio System
 
-**AI use:** I used Claude (Anthropic, Claude Opus 5.5) to help write the code, tests and first drafts of this memo, and Purdue GenAI Studio (model `gpt-oss:120b`) inside the system to read ACI's Q2 FY2026 earnings release. I also used a Claude chat (Claude Sonnet 5.5) to review the plan, check the form of my Locked record and drafts, and help with commands. The analysis and the decision are mine (Max Puntillo). The full record is in [validation-and-ai-use.md](validation-and-ai-use.md).
+**AI use:** I used Claude (Anthropic, Claude Opus 5.5) to help write the code, tests and first drafts of this memo, and Purdue GenAI Studio (model `gpt-oss:120b`) inside the system to read ACI's Q2 FY2026 earnings release. I also used a Claude chat (Claude Sonnet 5.5 and Claude Opus 5.5) to review the plan, check the form of my Locked record and drafts, and help with commands. The analysis and the decision are mine (Max Puntillo). The full record is in [validation-and-ai-use.md](validation-and-ai-use.md).
 **Education only, not investment advice.**
 
 To: Investment committee, $100 million reserve · From: Max Puntillo, lead analyst · Market inputs as known on **2026-10-16** (stale; see limitations) · Numbers frozen at tag `capstone-rc1`; every figure traces to [output/visible_output.md](../output/visible_output.md) or, for the changed-price run, [output/locked_run.md](../output/locked_run.md)
