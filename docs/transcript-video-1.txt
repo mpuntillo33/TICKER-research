@@ -6,4 +6,16 @@ TITLE: Capstone Video 1
 DURATION: 2:51
 REPOSITORY COMMIT/FROZEN VERSION: tag capstone-final (github.com/mpuntillo33/TICKER-research, branch CAPSTONE)
 
-Corrected transcript pending: YouTube automatic captions were not yet generated at submission time (2026-12-10 11:30 PM ET); the video's YouTube transcript is the interim record.
+Corrected from YouTube automatic captions. Finance terms, tickers, names and numbers corrected; filler words removed.
+AI use: the Claude chat drafted the talking points this video follows and corrected these captions, as disclosed in validation-and-ai-use.md.
+
+[00:00] Max Puntillo: Two things. First, I used AI on this project. Claude helped me write the code, tests and drafts, and Purdue's GenAI Studio runs inside the system to read Albertsons' earnings release. The analysis and the decision are mine, and this is for education only. It is not investment advice.
+[00:18] Max Puntillo: This capstone connects my Albertsons valuation and my reserve portfolio in one system. Here's how I built it with AI, and the one AI output that I really tested.
+[00:27] Max Puntillo: Here's how I built it, with my commit history displayed. I used Claude Code to port both projects into one repo, building it in checkpoints and committing each one myself. The first thing I had it do was compare the two projects' inputs, and they didn't match: different risk-free rates, premiums and dates. I wrote that down. Then we built one shared market file. What I kept for myself: the trigger rules, the assumptions, my locked prediction, and every commit.
+[00:58] Max Puntillo: Here's the tested AI output. Inside the system, GenAI Studio reads Albertsons' quarterly release and returns each number with a quote copied word for word. The first live response got rejected by my guard. It said net sales was positive, but the quote said decrease.
+[01:13] Max Puntillo: So I checked the release. The line says net sales decreased 0.1% to $18,894.7 million. The word "decreased" is about the 0.1% change; $18,894.7 million is just the level. The AI was right; my guard was wrong.
+[01:30] Max Puntillo: So I kept the rejected response as evidence, told Claude Code to narrow the rule to change fields only, like identical sales, and it added four tests. Then I replayed the exact same saved response, no new call, and it passed.
+[01:55] Max Puntillo: In the visible output's facts table: identical sales minus 0.8%, adjusted EBITDA $784 million, margin 4.1%, net debt 2.42, outlook withdrawn.
+[02:14] Max Puntillo: Why the conclusion changed or held. What changed: Project 2 said PILOT at 35/5/0/60. With consistent inputs, it says ALLOCATE at 45/5/5/45, because global stocks now build off the 10-year rate, not the T-bill.
+[02:29] Max Puntillo: What held: ACI stays at 0%. The trigger state is WATCH, not INITIATE. And my own locked prediction missed this: I thought a higher price would push ACI to 5%. It did not.
+[02:39] Max Puntillo: Main lesson: validating AI means validating the guard, too. Everything's in the validation record in the repository. Thank you.
