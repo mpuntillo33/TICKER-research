@@ -1,6 +1,27 @@
-FIN 43900 Capstone - Video 2: technical overview (max 10:00)
-Speaker: Max Puntillo
-Video: [MAX DECIDES: YouTube link] (Unlisted or Public) · Length: [MAX DECIDES]
-Source: YouTube automatic captions, corrected by the student for finance terms, tickers, names and numbers (filler words left as spoken).
+PROJECT: FIN 43900 Capstone — Integrated Financial Analysis System (ACI + reserve portfolio)
+STUDENT: Max Puntillo
+VIDEO: 2 Technical Overview
+STABLE VIDEO ID/URL: https://youtu.be/EVvLVH2ebGs
+TITLE: Capstone Video 2
+DURATION: 4:50
+REPOSITORY COMMIT/FROZEN VERSION: tag capstone-final (github.com/mpuntillo33/TICKER-research, branch CAPSTONE)
 
-[PLACEHOLDER: corrected transcript goes here. The video opens with the two statements: which AI I used and for what, and that the analysis and the decision are mine; education, not investment advice.]
+Corrected from YouTube automatic captions. Finance terms, tickers, names and numbers corrected; filler words removed.
+AI use: the Claude chat drafted the talking points this video follows and corrected these captions, as disclosed in validation-and-ai-use.md.
+
+[00:00] Max Puntillo: Two things. First, I used AI on this project. Claude helped me write the code, tests and drafts, and Purdue's GenAI Studio runs inside the system to read Albertsons' earnings release. The analysis and the decisions are mine. And this is for education only. This is not investment advice.
+[00:16] Max Puntillo: Here's how it's built. corporate.py is my Project 1 valuation. portfolio.py is my Project 2 optimizer. interface.py is the handshake between them. engine.py runs everything in order and writes the visible output, and app.py only displays it.
+[00:32] Max Puntillo: Both sides read only one market file, data/market_as_known.csv, as known on October 16th, 2026: 10-year Treasury 5.10%, T-bill 4.28%, Baa 6.47%, equity premium 4.14%, ACI at $13.09.
+[00:57] Max Puntillo: Before this, the two projects used different rates and dates, and I documented that mismatch before fixing it.
+[01:06] Max Puntillo: The AI path is ai_monitor.py. extract_triggers sends the earnings release to GenAI Studio; validate_extraction is the guard. Only verified facts reach the trigger rule. By default, it replays the saved response, so it runs without an API key.
+[01:27] Max Puntillo: All 11 interface checks pass. And then there's python engine.py --mutation-demo: if I break the contract on purpose, the checks fail loudly. The test suite is 85 tests, all passing.
+[01:48] Max Puntillo: The DCF gives a base value of $17.89, low $7.92, high $24.74, against $13.09. Beta is 1.78. Cost of equity is 12.47%, which is the 10-year rate plus beta times the premium. Weighted average cost of capital is 7.67%, rounded to 7.7%.
+[02:11] Max Puntillo: The interface turns the gap into a return: 17.89 over 13.09, to the one-fifth, minus one, is 6.45% a year. Add the cost of equity, and ACI's expected return is 18.91%.
+[02:27] Max Puntillo: Risk is beta times global stocks plus a 25% idiosyncratic assumption, which gives 36.48% volatility.
+[02:35] Max Puntillo: The trigger facts from the AI: identical sales minus 0.8%, margin 4.1%, net debt 2.42. So the state is WATCH. Without the gate, the optimizer wants 55/5/5/30 with 5% in ACI. With the gate, ACI's cap is zero: 45/5/5/45, 6.52% return, 7.44% volatility, minus 10.7% worst 12 months.
+[03:08] Max Puntillo: My highest-risk test: ACI's price moves from $13.09 to $14.09. I wrote my prediction without AI and committed it alone first, in commit 26979b2. I predicted INITIATE and 5% in ACI.
+[03:25] Max Puntillo: Here's what happened. Beta moved from 1.78 to 1.71. Cost of equity 12.47 to 12.20%. Alpha 6.45% to 4.89%. ACI's return 18.91 to 17.08%. Volatility 36.48 to 35.77%. The ungated mix moved to 60/0/0/35/5.
+[03:50] Max Puntillo: Didn't move: value stays $17.89, state stays WATCH, ACI stays zero, the mix stays 45/5/5/45, ALLOCATE.
+[04:05] Max Puntillo: Why I missed: a higher price doesn't raise intrinsic value as I expected; it lowers the return that I expected, and the state depends on operating facts, not price.
+[04:24] Max Puntillo: Across the stress table, the biggest move is 15 points, and the range is 35 to 60% bills and 40 to 60% stocks.
+[04:34] Max Puntillo: Limits: inputs are frozen at October 16th, the AI has read one release, and INITIATE needs two quarters, so this can't reach INITIATE yet. That's why the approval waits on a refresh. Thank you.

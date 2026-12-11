@@ -1,6 +1,24 @@
-FIN 43900 Capstone - Video 3: committee presentation, opens with the system running live (max 8:00)
-Speaker: Max Puntillo
-Video: [MAX DECIDES: YouTube link] (Unlisted or Public) · Length: [MAX DECIDES]
-Source: YouTube automatic captions, corrected by the student for finance terms, tickers, names and numbers (filler words left as spoken).
+PROJECT: FIN 43900 Capstone — Integrated Financial Analysis System (ACI + reserve portfolio)
+STUDENT: Max Puntillo
+VIDEO: 3 Committee Presentation
+STABLE VIDEO ID/URL: https://youtu.be/l_QqXwQfJSs
+TITLE: Capstone Video 3
+DURATION: 3:25
+REPOSITORY COMMIT/FROZEN VERSION: tag capstone-final (github.com/mpuntillo33/TICKER-research, branch CAPSTONE)
 
-[PLACEHOLDER: corrected transcript goes here. The video opens with the two statements: which AI I used and for what, and that the analysis and the decision are mine; education, not investment advice.]
+Corrected from YouTube automatic captions. Finance terms, tickers, names and numbers corrected; filler words removed.
+AI use: the Claude chat drafted the talking points this video follows and corrected these captions, as disclosed in validation-and-ai-use.md.
+
+[00:00] Max Puntillo: Two things. First, I used AI on this project. Claude helped me write the code, tests and drafts, and Purdue's GenAI Studio runs inside the system to read Albertsons' earnings release. The analysis and the decision are mine. And this is for education only. It's not investment advice.
+[00:16] Max Puntillo: This is the system running live. It takes my Albertsons valuation from Project 1 and my reserve portfolio from Project 2 and runs them as one engine. Up top, the rule output is ALLOCATE. Albertsons' trigger state is WATCH. Albertsons' weight is 0%, and the AI status is REPLAY with the guard passed.
+[00:35] Max Puntillo: My recommendation is two parts. Part one, the action: keep ACI on WATCH at 0% of the reserve, and put the rest at 45% T-bills, 5% Treasuries, 5% corporate bonds and 45% global stocks. That mix has an expected return of 6.52%, volatility of 7.44%, and a worst 12 months of minus 10.7%.
+[00:57] Max Puntillo: Across the stress tests, the range is 35 to 60% bills, 40 to 60% stocks, and ACI stays at zero in every case.
+[01:12] Max Puntillo: Why not ACI? The valuation says $17.89 a share against a price of $13.09, and the optimizer would put 5% in it. But my Project 1 rules say not yet. There aren't two consecutive quarters with identical sales at or above zero and a margin of at least 4.3%. The system lets that rule win.
+[01:31] Max Puntillo: Part two: I approve the system, with conditions. Two reasons. First, it caught a contradiction that I missed. When I raised the price a dollar in my locked test, I predicted ACI would move to INITIATE at 5%. It stayed on WATCH at 0%.
+[01:45] Max Puntillo: Second, the AI guard rejected a correct answer for the wrong reason. I found the bad rule, fixed it, and the same saved answer passed unedited.
+[01:55] Max Puntillo: The conditions: approval takes effect only once the market inputs are refreshed, because they're frozen as of October 16th, and the trigger facts have to come from a guard-verified release. If either fails, the system shows UNVERIFIED and holds ACI at zero.
+[02:11] Max Puntillo: What the system can't tell you: whether the value gap is real, since $17.89 is my estimate; anything after October 16th; whether the AI reads other filings correctly, since it's been tested on one release; and the cost-savings call, which is my judgment.
+[02:27] Max Puntillo: ACI's 36.48% volatility rests on a 25% idiosyncratic assumption. The biggest stress move was 15 points, below the 25-point stop.
+[02:38] Max Puntillo: What changes my answer? ACI moves to INITIATE if there are two straight quarters of identical sales at or above zero and margin at or above 4.3%, the turnaround plan puts numbers on its savings, and the price is $15 or less. It moves to DO NOT INITIATE if identical sales fall below minus 1%, margin below 4%, or net debt rises above 2.75 times.
+[03:01] Max Puntillo: Today it's minus 0.8%, 4.1% and 2.42 respectively. Close to the line, so this gets re-run every quarter.
+[03:10] Max Puntillo: My ask: approve the 45/5/5/45 mix with ACI at zero, approve the system for quarterly re-runs, and approve no ACI weight until the INITIATE conditions are met. Thank you.

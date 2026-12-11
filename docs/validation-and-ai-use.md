@@ -195,7 +195,7 @@ The only change to the Prediction section after commit 26979b2 was deleting the 
 | Purdue GenAI Studio, `gpt-oss:120b` | 2026-12-09T18:39:45+00:00 | Extract trigger facts from the Q2 FY2026 release | Six values with quotes (section 8) | Accepted after the guard and my own check. The first response was rejected by the guard; I checked net sales against line 22 of the release, judged the value correct, and the same response then passed. | Code guard; my check of net sales against the release (section 9) |
 | Claude (Anthropic, Claude Opus 5.5) | 2026-12-10 | Narrow the guard sign rule (as I specified) | `ai_monitor.py` change and four tests | Accepted. I specified the narrower rule, Claude Code made the change and added tests, and the saved response replays and passes. | Saved run1 replays and passes; other checks unchanged |
 | Claude (Anthropic, Claude Opus 5.5) | 2026-12-10 | First drafts of the memo, this record, the launch post and the manifest | Drafts with placeholders for my sections | Modified. I rewrote the recommendation, reversal conditions and my own sections and checked every number against the visible output. | Every number traced to the visible output |
-| Claude chat (Claude Sonnet 5.5 and Claude Opus 5.5) | 2026-12-03 to 2026-12-10 | Plan review, checklist, form-only checks of my Locked record, commands and draft review | Review comments and commands | Modified. I used it for plan review, form checks and commands, and it drafted the failure budget, these dispositions, the integrity reason, the PILOT-to-ALLOCATE note, "why this input" and the challenge log from the repo facts; I reviewed them against the output and kept them where they were true. | Every number in those drafts traces to output/visible_output.md, output/locked_run.md or the commits named; my Locked prediction and diagnosis were written without AI, and the chat only checked their form. |
+| Claude chat (Claude Sonnet 5.5 and Claude Opus 5.5) | 2026-12-03 to 2026-12-10 | Plan review, checklist, form-only checks of my Locked record, commands and draft review, video scripts and caption correction | Review comments and commands | Modified. I used it for plan review, form checks and commands, and it drafted the failure budget, these dispositions, the integrity reason, the PILOT-to-ALLOCATE note, "why this input" and the challenge log from the repo facts; I reviewed them against the output and kept them where they were true. | Every number in those drafts traces to output/visible_output.md, output/locked_run.md or the commits named; my Locked prediction and diagnosis were written without AI, and the chat only checked their form. |
 
 Reused work from Project 1 and Project 2 is listed file by file in [reuse-ledger.md](reuse-ledger.md).
 
@@ -209,7 +209,7 @@ Highest-risk claim this cold run targets: A clean clone reproduces ALLOCATE, WAT
 - First failure and fix: none
 - Visible output reached: ALLOCATE, WATCH, ACI 0%, mix BIL 45 / IEF 5 / LQD 5 / VT 45, AI status REPLAY (guard passed)
 - pytest count: 85 passed
-- Video link: added at GO
+- Video link: not separately recorded; the live run is shown in Video 3
 
 ## 14. Limitations
 

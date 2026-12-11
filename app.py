@@ -11,7 +11,8 @@ import engine as E
 st.set_page_config(page_title="ACI + reserve portfolio: integrated system", layout="wide")
 st.title("Integrated financial analysis system: ACI and the $100m reserve")
 st.markdown(
-    "**AI use:** Built with Claude (Anthropic, Claude Opus 5.5), which helped write the code and drafts. "
+    "**AI use:** Built with Claude (Anthropic, Claude Opus 5.5), which helped write the code and drafts, "
+    "and a Claude chat (Claude Sonnet 5.5 and Claude Opus 5.5) for plan review and commands. "
     "Inside the system, Purdue GenAI Studio reads ACI's earnings release and a code guard checks every value. "
     "The analysis and the decision are Max Puntillo's.  \n"
     "**Education only, not investment advice.**"

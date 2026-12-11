@@ -1,6 +1,9 @@
-FIN 43900 Capstone - Video 1: how I built it with AI, one tested AI output (max 6:00)
-Speaker: Max Puntillo
-Video: [MAX DECIDES: YouTube link] (Unlisted or Public) · Length: [MAX DECIDES]
-Source: YouTube automatic captions, corrected by the student for finance terms, tickers, names and numbers (filler words left as spoken).
+PROJECT: FIN 43900 Capstone — Integrated Financial Analysis System (ACI + reserve portfolio)
+STUDENT: Max Puntillo
+VIDEO: 1 How I Built It with AI
+STABLE VIDEO ID/URL: https://youtu.be/tJ5vLotCsac
+TITLE: Capstone Video 1
+DURATION: 2:51
+REPOSITORY COMMIT/FROZEN VERSION: tag capstone-final (github.com/mpuntillo33/TICKER-research, branch CAPSTONE)
 
-[PLACEHOLDER: corrected transcript goes here. The video opens with the two statements: which AI I used and for what, and that the analysis and the decision are mine; education, not investment advice.]
+Corrected transcript pending: YouTube automatic captions were not yet generated at submission time (2026-12-10 11:30 PM ET); the video's YouTube transcript is the interim record.
