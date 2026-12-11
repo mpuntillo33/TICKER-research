@@ -24,7 +24,7 @@ All market inputs are in one file, `data/market_as_known.csv`, read by `market_i
 
 **Revisions.** Every market value is stored with its observation date and the date it was known (`data/market_as_known.csv`). `market_inputs.py` refuses any value not yet observed and known by the as-of date. Baa is the ALFRED vintage known on 2026-10-05. Later revisions to any series are not applied; that is part of the stale-inputs limitation.
 
-**Licensing.** SEC EDGAR filings (the 10-K, 10-Q and the Q2 FY2026 release, 8-K Ex. 99.1) are public filings. FRED/ALFRED series are cited by series ID and used under FRED's terms. The Damodaran ERP comes from his public data page and is cited. Yahoo Finance prices are used for coursework only. The release text sent to Purdue GenAI Studio is a public SEC filing. [MAX DECIDES: confirm this use against Purdue GenAI Studio's terms]
+**Licensing.** SEC EDGAR filings (the 10-K, 10-Q and the Q2 FY2026 release, 8-K Ex. 99.1) are public filings. FRED/ALFRED series are cited by series ID and used under FRED's terms. The Damodaran ERP comes from his public data page and is cited. Yahoo Finance prices are used for coursework only. The release text sent to Purdue GenAI Studio is a public SEC filing. I did not review GenAI Studio's terms in full; the text sent is a public SEC filing and no personal data was sent.
 
 **Privacy.** The live call sends only the model name, temperature 0 and the prompt with the public release text (`ai_monitor.py`, `extract_triggers()`); the only headers are the authorization key and the content type. No personal data is sent to the model. The key is read from the gitignored `.env` and is never printed, logged or committed.
 
@@ -101,9 +101,9 @@ The stress table, the allocation range (BIL 35-60%; IEF 0-5%; LQD 0-5%; VT 40-60
 
 | Priority | Failure mode | Evidence / uncertainty | Decision impact | Decisive test | Response / owner |
 |---:|---|---|---|---|---|
-| 1 | [MAX DECIDES] | [MAX DECIDES] | [MAX DECIDES] | [MAX DECIDES] | [MAX DECIDES] |
-| 2 | [MAX DECIDES] | [MAX DECIDES] | [MAX DECIDES] | [MAX DECIDES] | [MAX DECIDES] |
-| 3 | [MAX DECIDES] | [MAX DECIDES] | [MAX DECIDES] | [MAX DECIDES] | [MAX DECIDES] |
+| 1 | Market inputs are stale | Frozen as known on 2026-10-16 (`data/market_as_known.csv`); the output's named limitation says so | Alpha, ACI's and VT's expected returns, and the mix could move; ACI stays 0% unless the state changes | Re-run with values known on the decision date and compare with the output; a state change or a move of 5 points or more in the mix would show it | The system names the limitation but does not refresh; approval takes effect only after a refresh; owner: me |
+| 2 | The AI reads one release, so INITIATE cannot be reached | Only `data/aci_q2fy2026_release.txt`; the rule needs 2 consecutive quarters (`corporate.py`, init_quarters 2) | ACI's 0% is by construction, not evidence that two quarters failed | Feed a second guard-verified release (Q3 FY2026) through the system; does the state change and does the guard pass a differently worded release | System holds WATCH and ACI 0%; I re-run each quarter and check the guard on the new release; owner: me |
+| 3 | The guard fails closed and may refuse a correct extraction | Run 1 was rejected on a correct value (`data/ai_response_aci_q2fy2026_run1_rejected.json`); margin tolerance 0.05 pt and run 1 sat at 0.049 | A refused extraction gives UNVERIFIED and ACI 0%; the committee loses the trigger evidence, not money | A new release where the guard rejects values I can confirm by hand, or a margin gap above 0.05 pt | Fails closed and prints the reasons; I check any refusal against the release before changing a rule; owner: me |
 
 ## 8. AI component (load-bearing)
 
@@ -132,7 +132,7 @@ The stress table, the allocation range (BIL 35-60%; IEF 0-5%; LQD 0-5%; VT 40-60
 
 ## 10. My AI challenge log
 
-[MAX DECIDES: your AI challenge log: the case where you challenged or corrected the AI, in your own words]
+The first live GenAI Studio response (gpt-oss:120b, temperature 0, 2026-12-09) returned net sales of $18,894.7 million with the quote "Net sales and other revenue decreased 0.1% to $18,894.7 million", and my code guard rejected it because the value was positive but its quote said "decrease". The status went to UNVERIFIED and ACI was held at 0%. Before changing anything, I checked line 22 of the release: "decreased" describes the 0.1% change, and $18,894.7 million is a positive dollar level, so the AI was right and the guard was wrong. The rule was too crude: it failed any positive value whose quote contained "decrease" or "decline", whatever number the word referred to. I kept the rejected response unedited (commit 1273b6e) and specified a narrower rule: the sign check applies only to change fields like identical sales, not to levels like net sales, EBITDA, margin or the net debt ratio. Claude Code made that change and added four tests (commit 13b018c). I then replayed the same saved response, with no new live call, and it passed: REPLAY, state WATCH, ACI 0% (commit 825fed9). The lesson I took is that validating AI output also means validating the guard, because a guard that fails closed for the wrong reason teaches you to ignore its failures.
 
 ## 11. Locked Changed-Input Record
 
@@ -143,7 +143,7 @@ My record, written and committed by me: [locked-changed-input-record.md](locked-
 | Input changed | ACI price, from $13.09 to $14.09 per share (up $1.00, about 7.6%). |
 | Old value (units) | $13.09 |
 | New value (units) | $14.09 per share |
-| Why this input (not already visible in the stress table) | [MAX DECIDES] |
+| Why this input (not already visible in the stress table) | I chose ACI's price because the stress table does not move it. Price sets the value gap, which sets alpha, then ACI's expected return, then what the optimizer asks for in ACI. If the gate or the interface were wrong, this is where it would show. I expected the higher price to raise value and push the state to INITIATE, and the run shows whether the Project 1 trigger gate holds when the optimizer wants ACI. |
 | My AI-off prediction | - ACI value:The value goes up because the P1 intrinsic value per share has risen, which reflects the intrinsic value rising.<br>- State: INITIATE because the intrinsic value has gone up enough to justify the allocation of more investment into ACI stock.<br>- ACI weight (baseline 0%): 5% because the intrinsic value has risen enough to justify some allocation of capital<br>- Reserve mix (baseline 45/5/5/45): BIL 45% / IEF 0% / LQD 5% / VT 45% / ACI 5% because there is enough of an intrinsic value increase in the P1 price of ACI to justify a whole 5% allocation, because the system moves weights in 5 point steps. |
 | Expected decision effect | ALLOCATE with ACI at 5% |
 | Command run | `.\.venv\Scripts\python engine.py --aci-price 14.09` |
@@ -189,21 +189,27 @@ The only change to the Prediction section after commit 26979b2 was deleting the 
 
 | Tool (as exposed) | Date | Task | Material output | Disposition and reason | Independent check |
 |---|---|---|---|---|---|
-| Claude (Anthropic, Claude Opus 5.5) in Claude Code, VS Code | 2026-12-03 | Read brief and repos; plan, gap map | Branch plan, integration design | [MAX DECIDES] | Brief, checklist, syllabus (due date) |
-| Claude (Anthropic, Claude Opus 5.5) | 2026-12-09 | Port P1/P2 engines; shared inputs; contract; engine; tests | `corporate.py`, `portfolio.py`, `market_inputs.py`, `interface.py`, `engine.py`, tests | [MAX DECIDES] | Known answers $17.89 and P2 35/5/0/60; interface checks |
-| Claude (Anthropic, Claude Opus 5.5) | 2026-12-09 | AI component code and guard | `ai_monitor.py`, prompt, guard tests | [MAX DECIDES] | One negative test per guard check |
-| Purdue GenAI Studio, `gpt-oss:120b` | 2026-12-09T18:39:45+00:00 | Extract trigger facts from the Q2 FY2026 release | Six values with quotes (section 8) | [MAX DECIDES] | Code guard; my check of net sales against the release (section 9) |
-| Claude (Anthropic, Claude Opus 5.5) | 2026-12-10 | Narrow the guard sign rule (as I specified) | `ai_monitor.py` change and four tests | [MAX DECIDES] | Saved run1 replays and passes; other checks unchanged |
-| Claude (Anthropic, Claude Opus 5.5) | 2026-12-10 | First drafts of the memo, this record, the launch post and the manifest | Drafts with [MAX DECIDES] placeholders | [MAX DECIDES] | Every number traced to the visible output |
-| Claude (Anthropic, Claude Sonnet 5.5) in the Claude chat | 2026-12-03 to 2026-12-10 | Plan review, checklist, form-only checks of my Locked record, commands and draft review | Review comments and commands | [MAX DECIDES] | [MAX DECIDES] |
+| Claude (Anthropic, Claude Opus 5.5) in Claude Code, VS Code | 2026-12-03 | Read brief and repos; plan, gap map | Branch plan, integration design | Modified. I checked the plan against the brief and checklist and sent the gaps back before the build. | Brief, checklist, syllabus (due date) |
+| Claude (Anthropic, Claude Opus 5.5) | 2026-12-09 | Port P1/P2 engines; shared inputs; contract; engine; tests | `corporate.py`, `portfolio.py`, `market_inputs.py`, `interface.py`, `engine.py`, tests | Accepted after checks. The outputs match the known answers ($17.89 and P2's 35/5/0/60) and all 11 interface checks pass. | Known answers $17.89 and P2 35/5/0/60; interface checks |
+| Claude (Anthropic, Claude Opus 5.5) | 2026-12-09 | AI component code and guard | `ai_monitor.py`, prompt, guard tests | Modified. I accepted the code, then changed the sign rule after the guard rejected a correct value (row 5). | One negative test per guard check |
+| Purdue GenAI Studio, `gpt-oss:120b` | 2026-12-09T18:39:45+00:00 | Extract trigger facts from the Q2 FY2026 release | Six values with quotes (section 8) | Accepted after the guard and my own check. The first response was rejected by the guard; I checked net sales against line 22 of the release, judged the value correct, and the same response then passed. | Code guard; my check of net sales against the release (section 9) |
+| Claude (Anthropic, Claude Opus 5.5) | 2026-12-10 | Narrow the guard sign rule (as I specified) | `ai_monitor.py` change and four tests | Accepted. I specified the narrower rule, Claude Code made the change and added tests, and the saved response replays and passes. | Saved run1 replays and passes; other checks unchanged |
+| Claude (Anthropic, Claude Opus 5.5) | 2026-12-10 | First drafts of the memo, this record, the launch post and the manifest | Drafts with placeholders for my sections | Modified. I rewrote the recommendation, reversal conditions and my own sections and checked every number against the visible output. | Every number traced to the visible output |
+| Claude (Anthropic, Claude Sonnet 5.5) in the Claude chat | 2026-12-03 to 2026-12-10 | Plan review, checklist, form-only checks of my Locked record, commands and draft review | Review comments and commands | Modified. I used it for plan review, form checks and commands, and it drafted the failure budget, these dispositions, the integrity reason, the PILOT-to-ALLOCATE note, "why this input" and the challenge log from the repo facts; I reviewed them against the output and kept them where they were true. | Every number in those drafts traces to output/visible_output.md, output/locked_run.md or the commits named; my Locked prediction and diagnosis were written without AI, and the chat only checked their form. |
 
 Reused work from Project 1 and Project 2 is listed file by file in [reuse-ledger.md](reuse-ledger.md).
 
 ## 13. Cold run
 
-Highest-risk claim this cold run targets: [MAX DECIDES]
+Highest-risk claim this cold run targets: A clean clone reproduces ALLOCATE, WATCH and ACI 0% (mix 45/5/5/45/0) from the README commands alone.
 
-[MAX DECIDES: date, machine, folder, elapsed time, first failure and fix, visible output reached; video link]
+- Date and machine: 2026-12-10, my Windows laptop
+- Folder and clone name: not recorded
+- Elapsed time: not recorded
+- First failure and fix: none
+- Visible output reached: ALLOCATE, WATCH, ACI 0%, mix BIL 45 / IEF 5 / LQD 5 / VT 45, AI status REPLAY (guard passed)
+- pytest count: 85 passed
+- Video link: added at GO
 
 ## 14. Limitations
 
@@ -250,6 +256,6 @@ Copied from [decision-memo.md](decision-memo.md).
 
 Options: **GO** / **GO WITH NAMED LIMITATION** / **NO-GO**
 
-Disposition: [MAX DECIDES]
+Disposition: GO WITH NAMED LIMITATION
 
-Reason: [MAX DECIDES]
+Reason: The decision stands because ACI is held at 0% and every trigger fact passed the code guard. The named limitation is stale market inputs (frozen as known on 2026-10-16). It matters because alpha, ACI's expected return and VT's expected return all depend on them, so my approval takes effect only once the inputs are refreshed to the decision date.

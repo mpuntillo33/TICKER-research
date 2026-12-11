@@ -68,7 +68,7 @@ The corporate component (my Project 1 DCF of ACI) sends three things to the inve
 
 Every stress case stays feasible and none moves a weight 25 points or more, so the rule output is ALLOCATE. My assumptions: the 25% idiosyncratic volatility and the five-year gap-closing horizon. Neither moves today's mix, because ACI's cap is 0%.
 
-**Re-baselined from Project 2.** P2 (as known 2026-10-05; equity = T-bill + 4.00% ERP) gave BIL 35% / IEF 5% / LQD 0% / VT 60% and rule output PILOT. With one risk-free rate, ERP and as-of date for both components, the mix is BIL 45% / IEF 5% / LQD 5% / VT 45% / ACI 0% and the rule output is ALLOCATE. VT now rides on DGS10, not the T-bill, so the T-bill stress no longer moves equity. [MAX DECIDES: how much weight the change from PILOT to ALLOCATE carries in part (a)]
+**Re-baselined from Project 2.** P2 (as known 2026-10-05; equity = T-bill + 4.00% ERP) gave BIL 35% / IEF 5% / LQD 0% / VT 60% and rule output PILOT. With one risk-free rate, ERP and as-of date for both components, the mix is BIL 45% / IEF 5% / LQD 5% / VT 45% / ACI 0% and the rule output is ALLOCATE. VT now rides on DGS10, not the T-bill, so the T-bill stress no longer moves equity. The change from PILOT to ALLOCATE carries some weight in part (a): it is why part (a) is a full allocation of the mix instead of a pilot. It comes from putting both components on one risk-free rate, equity premium and as-of date, not from new evidence about ACI, and ACI is 0% either way. The committee should treat it as a correction of my Project 2 inputs, not as a stronger case for ACI.
 
 ## Risks, limits and triggers
 
