@@ -20,7 +20,7 @@ To: Investment committee, $100 million reserve · From: Max Puntillo, lead analy
 
 **Part (b), the system:** I approve the system for use on this reserve, with conditions. Two things in the evidence support that. First, the integration caught a contradiction I would have missed: the optimizer wanted 5% in ACI, and the Project 1 trigger state (WATCH) correctly held it at 0%. My own AI-off prediction in the Locked record expected INITIATE and a 5% weight, and the system showed that was wrong. A +$1.00 price change moved alpha from 6.45% to 4.89% but did not change the state or the mix. Second, the guard rejected a correct AI extraction for the wrong reason, I found and fixed the rule, and the saved response then passed unedited.
 
-Conditions on the approval: approval holds only while the market inputs are refreshed (they are frozen as of 2026-10-16) and while the trigger facts come from a guard-verified release. If either lapses, the system must return UNVERIFIED and hold ACI at 0%.
+Conditions on the approval: Approval takes effect only once the market inputs are refreshed to the decision date (they are frozen as of 2026-10-16) and holds only while the trigger facts come from a guard-verified release. If either lapses, the system must return UNVERIFIED and hold ACI at 0%.
 
 **Committee ask:** Approve the 45/5/5/45/0 mix with ACI at 0%, and approve the system for quarterly re-runs. Do not approve any ACI weight until the INITIATE conditions above are met.
 

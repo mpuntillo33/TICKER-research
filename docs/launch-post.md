@@ -35,7 +35,7 @@ The first live response came back and the guard rejected it. The complaint was t
 
 I checked the release. The model was right. The sentence reads: "Net sales and other revenue decreased 0.1% to $18,894.7 million." The word "decreased" describes the 0.1% change, not the dollar level. My sign rule was too crude: it fired whenever "decrease" appeared anywhere in a quote.
 
-So I narrowed the rule to apply only to fields that are changes, like identical sales, and not to levels like sales or EBITDA. I added tests for both cases, and replayed the same saved response, unedited, through the corrected guard. It passed: identical sales **-0.8%**, adjusted EBITDA **$784.0 million**, margin **4.1%**, net debt ratio **2.42**, outlook withdrawn. The state is WATCH.
+So I specified a narrower rule: apply the sign check only to fields that are changes, like identical sales, and not to levels like sales or EBITDA. Claude Code made the change and added tests for both cases, and the same saved response was replayed, unedited, through the corrected guard. It passed: identical sales **-0.8%**, adjusted EBITDA **$784.0 million**, margin **4.1%**, net debt ratio **2.42**, outlook withdrawn. The state is WATCH.
 
 The lesson I'm taking from this capstone: validating AI also means validating the validator. A guard that fails closed for the wrong reason teaches you to stop reading its failures.
 
